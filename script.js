@@ -8,7 +8,7 @@
 
 const SUPABASE_URL = "https://nimjxucvejstvmhogogw.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_QJ90Z6Uc7wUv47Pi3p8Pfw_WjPZ89bw";
+const SUPABASE_KEY = "sb_publishable_w-TZNnGOrQYHRH0N4_1dTw_sEJkpG2V";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
