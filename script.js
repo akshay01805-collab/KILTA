@@ -596,10 +596,9 @@ document.getElementById("backToRestaurants")
 // 24. LOGIN BUTTON
 
 document.querySelector(".login-btn")
-    .addEventListener("click", () => {
-
-        alert("KILTA Customer Login Coming Soon!");
-    });
+  .addEventListener("click", () => {
+    window.location.href = "customer-login.html";
+  });
 
 
 // 25. START WEBSITE
