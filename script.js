@@ -1,17 +1,52 @@
 
 /* =====================================
-   KILTA - RESTAURANT MENU & CART SYSTEM
+   KILTA - SUPABASE CONNECTED WEBSITE
+   Updated Version
 ===================================== */
 
-// HOMEPAGE ELEMENTS
+// 1. SUPABASE CONNECTION
+
+const SUPABASE_URL = "https://nimjxucvejstvmhogogw.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_QJ90Z6Uc7wUv47Pi3p8Pfw_WjPZ89bw";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// 2. IMAGE FALLBACKS
+
+const RESTAURANT_FALLBACK =
+    "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=900";
+
+const FOOD_FALLBACK =
+    "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600";
+
+function setImageFallback(img, fallback) {
+    img.onerror = function () {
+        this.onerror = null;
+        this.src = fallback;
+    };
+}
+
+
+// 3. HOMEPAGE ELEMENTS
 
 const searchInput = document.getElementById("searchInput");
 const searchButton = document.getElementById("searchButton");
-const restaurantCards = document.querySelectorAll(".restaurant-card");
+const restaurantGrid = document.getElementById("restaurantGrid");
 const categoryButtons = document.querySelectorAll(".category");
 const noResults = document.getElementById("noResults");
 
-// MENU ELEMENTS
+const hero = document.querySelector(".hero");
+const categoriesSection = document.getElementById("categoriesSection");
+const restaurantsSection = document.getElementById("restaurants");
+const footer = document.querySelector(".footer");
+
+
+// 4. MENU ELEMENTS
 
 const menuPage = document.getElementById("restaurantMenu");
 const menuBanner = document.getElementById("menuBanner");
@@ -20,10 +55,12 @@ const menuDescription = document.getElementById("menuRestaurantDescription");
 const menuRating = document.getElementById("menuRating");
 const menuTime = document.getElementById("menuTime");
 const foodGrid = document.getElementById("foodGrid");
+
 const menuTabs = document.querySelectorAll(".menu-tab");
 const emptyFoodMessage = document.getElementById("emptyFoodMessage");
 
-// CART ELEMENTS
+
+// 5. CART ELEMENTS
 
 const cartBar = document.getElementById("cartBar");
 const cartCount = document.getElementById("cartCount");
@@ -32,134 +69,179 @@ const cartModal = document.getElementById("cartModal");
 const cartItems = document.getElementById("cartItems");
 const finalCartTotal = document.getElementById("finalCartTotal");
 
+
+// 6. VARIABLES
+
+let restaurants = [];
+let currentRestaurant = null;
+let currentFoods = [];
+
 let selectedCategory = "all";
 let selectedMenuCategory = "all";
-let currentRestaurant = "";
+
 let cart = [];
 
-// DEMO FOOD DATABASE
 
-const restaurantMenus = {
+// 7. HELPER FUNCTIONS
 
-    "Restaurant Name 1": [
-        {
-            id: 1,
-            name: "Veg Thali",
-            category: "main",
-            price: 150,
-            image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500",
-            description: "Fresh Indian veg thali."
-        },
-        {
-            id: 2,
-            name: "Paneer Butter Masala",
-            category: "main",
-            price: 180,
-            image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=500",
-            description: "Rich and creamy paneer curry."
-        },
-        {
-            id: 3,
-            name: "Samosa",
-            category: "snacks",
-            price: 20,
-            image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500",
-            description: "Crispy Indian snack."
-        },
-        {
-            id: 4,
-            name: "Cold Drink",
-            category: "drinks",
-            price: 40,
-            image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=500",
-            description: "Chilled refreshing drink."
-        }
-    ],
+function normalize(value) {
+    return String(value || "").toLowerCase().trim();
+}
 
-    "Restaurant Name 2": [
-        {
-            id: 5,
-            name: "Margherita Pizza",
-            category: "main",
-            price: 199,
-            image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500",
-            description: "Classic cheese pizza."
-        },
-        {
-            id: 6,
-            name: "Veg Burger",
-            category: "snacks",
-            price: 99,
-            image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500",
-            description: "Fresh and tasty veg burger."
-        },
-        {
-            id: 7,
-            name: "French Fries",
-            category: "snacks",
-            price: 79,
-            image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500",
-            description: "Golden crispy fries."
-        }
-    ],
+function formatPrice(value) {
+    return "₹" + Number(value || 0).toFixed(0);
+}
 
-    "Restaurant Name 3": [
-        {
-            id: 8,
-            name: "Classic Burger",
-            category: "main",
-            price: 129,
-            image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500",
-            description: "Juicy burger with fresh vegetables."
-        },
-        {
-            id: 9,
-            name: "Sandwich",
-            category: "snacks",
-            price: 89,
-            image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500",
-            description: "Freshly prepared sandwich."
-        }
-    ]
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
 
-};
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+
+    return element;
+}
+
+// Supports both capitalized and lowercase database columns
+function getRestaurantName(restaurant) {
+    return restaurant.Name || restaurant.name || "";
+}
+
+function getRestaurantCategory(restaurant) {
+    return restaurant.Category || restaurant.category || "";
+}
 
 
-// HOMEPAGE SEARCH
+// 8. LOAD RESTAURANTS FROM SUPABASE
 
-function filterRestaurants() {
+async function loadRestaurants() {
 
-    const searchText = searchInput.value.toLowerCase().trim();
-    let visibleCount = 0;
+    restaurantGrid.innerHTML = "<p>Loading Restaurants...</p>";
 
-    restaurantCards.forEach(card => {
+    try {
 
-        const text = card.innerText.toLowerCase();
-        const category = card.dataset.category;
+        const { data, error } = await db
+            .from("restaurants")
+            .select("*")
+            .eq("is_active", true)
+            .order("created_at", { ascending: false });
 
-        const matchesSearch = text.includes(searchText);
+        if (error) throw error;
+
+        restaurants = data || [];
+
+        renderRestaurants();
+
+    } catch (error) {
+
+        console.error("Restaurant Loading Error:", error);
+
+        restaurantGrid.innerHTML =
+            "<p>Unable To Load Restaurants. Please Refresh.</p>";
+    }
+}
+
+
+// 9. DISPLAY RESTAURANTS
+
+function renderRestaurants() {
+
+    restaurantGrid.innerHTML = "";
+
+    const searchText = normalize(searchInput.value);
+
+    const filteredRestaurants = restaurants.filter(restaurant => {
+
+        const restaurantName = getRestaurantName(restaurant);
+        const restaurantCategory = getRestaurantCategory(restaurant);
+
+        const searchableText = normalize(
+            restaurantName + " " +
+            restaurant.description + " " +
+            restaurantCategory
+        );
+
+        const matchesSearch = searchableText.includes(searchText);
 
         const matchesCategory =
             selectedCategory === "all" ||
-            category === selectedCategory;
+            normalize(restaurantCategory) === selectedCategory;
 
-        if (matchesSearch && matchesCategory) {
-            card.style.display = "block";
-            visibleCount++;
-        } else {
-            card.style.display = "none";
-        }
-
+        return matchesSearch && matchesCategory;
     });
 
-    noResults.hidden = visibleCount !== 0;
+    filteredRestaurants.forEach(restaurant => {
+
+        const restaurantName = getRestaurantName(restaurant);
+        const restaurantCategory = getRestaurantCategory(restaurant);
+
+        const card = createElement("div", "restaurant-card");
+
+        card.dataset.category = normalize(restaurantCategory);
+        card.style.cursor = "pointer";
+
+        const img = createElement("img");
+
+        img.src = restaurant.image_url || RESTAURANT_FALLBACK;
+        img.alt = restaurantName || "Restaurant";
+        img.loading = "lazy";
+
+        setImageFallback(img, RESTAURANT_FALLBACK);
+
+        const content = createElement("div", "card-content");
+
+        const category = createElement(
+            "small",
+            "",
+            String(restaurantCategory || "LOCAL FOOD").toUpperCase()
+        );
+
+        const name = createElement("h3", "", restaurantName || "Restaurant");
+
+        const description = createElement(
+            "p",
+            "",
+            restaurant.description || "Fresh food, made with love."
+        );
+
+        const cardFooter = createElement("div", "card-footer");
+
+        const location = createElement(
+            "span",
+            "",
+            restaurant.address || "Theog"
+        );
+
+        const timing = createElement("span", "", "Local Partner");
+
+        cardFooter.append(location, timing);
+
+        content.append(category, name, description, cardFooter);
+
+        card.append(img, content);
+
+        card.addEventListener("click", () => {
+            openRestaurant(restaurant);
+        });
+
+        restaurantGrid.appendChild(card);
+    });
+
+    noResults.hidden = filteredRestaurants.length !== 0;
+}
+
+
+// 10. SEARCH
+
+function filterRestaurants() {
+    renderRestaurants();
 }
 
 searchButton.addEventListener("click", filterRestaurants);
+
 searchInput.addEventListener("input", filterRestaurants);
 
 
-// HOMEPAGE CATEGORY FILTER
+// 11. HOMEPAGE CATEGORY FILTER
 
 categoryButtons.forEach(button => {
 
@@ -171,56 +253,42 @@ categoryButtons.forEach(button => {
 
         button.classList.add("active");
 
-        selectedCategory = button.dataset.category;
+        selectedCategory = normalize(button.dataset.category);
 
-        filterRestaurants();
-
+        renderRestaurants();
     });
-
 });
 
 
-// OPEN RESTAURANT MENU
+// 12. OPEN RESTAURANT
 
-restaurantCards.forEach(card => {
+async function openRestaurant(restaurant) {
 
-    card.style.cursor = "pointer";
+    currentRestaurant = restaurant;
 
-    card.addEventListener("click", () => {
-
-        const name = card.querySelector("h3").innerText;
-        const image = card.querySelector("img").src;
-        const description = card.querySelector("p").innerText;
-        const rating = card.querySelector(".card-footer span").innerText;
-        const time = card.querySelectorAll(".card-footer span")[1].innerText;
-
-        openRestaurant(name, image, description, rating, time);
-
-    });
-
-});
-
-
-// RESTAURANT PAGE FUNCTION
-
-function openRestaurant(name, image, description, rating, time) {
-
-    currentRestaurant = name;
     selectedMenuCategory = "all";
 
     cart = [];
     updateCart();
 
-    menuName.innerText = name;
-    menuBanner.src = image;
-    menuDescription.innerText = description;
-    menuRating.innerText = rating;
-    menuTime.innerText = time;
+    menuName.textContent = getRestaurantName(restaurant) || "Restaurant";
 
-    document.querySelector(".hero").hidden = true;
-    document.getElementById("categoriesSection").hidden = true;
-    document.getElementById("restaurants").hidden = true;
-    document.querySelector(".footer").hidden = true;
+    menuBanner.src = restaurant.image_url || RESTAURANT_FALLBACK;
+    menuBanner.alt = getRestaurantName(restaurant) || "Restaurant Banner";
+
+    setImageFallback(menuBanner, RESTAURANT_FALLBACK);
+
+    menuDescription.textContent =
+        restaurant.description || "Fresh food, made with love.";
+
+    menuRating.textContent = "KILTA LOCAL PARTNER";
+
+    menuTime.textContent = restaurant.address || "Theog";
+
+    hero.hidden = true;
+    categoriesSection.hidden = true;
+    restaurantsSection.hidden = true;
+    footer.hidden = true;
 
     menuPage.hidden = false;
 
@@ -231,69 +299,110 @@ function openRestaurant(name, image, description, rating, time) {
         );
     });
 
-    renderFood();
+    await loadMenuItems(restaurant.id);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 
-// RENDER FOOD CARDS
+// 13. LOAD FOOD FROM SUPABASE
 
-function renderFood() {
+async function loadMenuItems(restaurantId) {
 
-    const foods = restaurantMenus[currentRestaurant] || [];
+    foodGrid.innerHTML = "<p>Loading Menu...</p>";
+    emptyFoodMessage.hidden = true;
 
-    const filteredFoods = foods.filter(food => {
+    try {
 
-        return selectedMenuCategory === "all" ||
-               food.category === selectedMenuCategory;
+        const { data, error } = await db
+            .from("menu_items")
+            .select("*")
+            .eq("restaurant_id", restaurantId)
+            .eq("is_available", true)
+            .order("created_at", { ascending: true });
 
-    });
+        if (error) throw error;
 
-    foodGrid.innerHTML = "";
+        currentFoods = data || [];
 
-    filteredFoods.forEach(food => {
+        renderFood();
 
-        const card = document.createElement("div");
+    } catch (error) {
 
-        card.className = "food-card";
+        console.error("Menu Loading Error:", error);
 
-        card.innerHTML = `
-            <img src="${food.image}" alt="${food.name}">
-
-            <div class="food-details">
-
-                <h3>${food.name}</h3>
-
-                <p>${food.description}</p>
-
-                <div class="food-bottom">
-
-                    <span class="food-price">₹${food.price}</span>
-
-                    <button class="add-food-button">
-                        ADD +
-                    </button>
-
-                </div>
-
-            </div>
-        `;
-
-        card.querySelector("button").addEventListener("click", () => {
-            addToCart(food);
-        });
-
-        foodGrid.appendChild(card);
-
-    });
-
-    emptyFoodMessage.hidden = filteredFoods.length !== 0;
-
+        foodGrid.innerHTML =
+            "<p>Unable To Load Menu. Please Try Again.</p>";
+    }
 }
 
 
-// MENU CATEGORY FILTER
+// 14. DISPLAY FOOD ITEMS
+
+function renderFood() {
+
+    foodGrid.innerHTML = "";
+
+    const filteredFoods = currentFoods.filter(food => {
+
+        return selectedMenuCategory === "all" ||
+            normalize(food.category) === selectedMenuCategory;
+    });
+
+    filteredFoods.forEach(food => {
+
+        const card = createElement("div", "food-card");
+
+        const img = createElement("img");
+
+        img.src = food.image_url || FOOD_FALLBACK;
+        img.alt = food.name || "Food Item";
+        img.loading = "lazy";
+
+        setImageFallback(img, FOOD_FALLBACK);
+
+        const details = createElement("div", "food-details");
+
+        const name = createElement("h3", "", food.name || "Food Item");
+
+        const description = createElement(
+            "p",
+            "",
+            food.description || ""
+        );
+
+        const bottom = createElement("div", "food-bottom");
+
+        const price = createElement(
+            "span",
+            "food-price",
+            formatPrice(food.price)
+        );
+
+        const addButton = createElement(
+            "button",
+            "add-food-button",
+            "ADD +"
+        );
+
+        addButton.addEventListener("click", () => {
+            addToCart(food);
+        });
+
+        bottom.append(price, addButton);
+
+        details.append(name, description, bottom);
+
+        card.append(img, details);
+
+        foodGrid.appendChild(card);
+    });
+
+    emptyFoodMessage.hidden = filteredFoods.length !== 0;
+}
+
+
+// 15. MENU CATEGORY FILTER
 
 menuTabs.forEach(tab => {
 
@@ -305,36 +414,41 @@ menuTabs.forEach(tab => {
 
         tab.classList.add("active");
 
-        selectedMenuCategory = tab.dataset.category;
+        selectedMenuCategory = normalize(tab.dataset.category);
 
         renderFood();
-
     });
-
 });
 
 
-// ADD FOOD TO CART
+// 16. ADD TO CART
 
 function addToCart(food) {
 
-    const existingItem = cart.find(item => item.id === food.id);
+    const existingItem = cart.find(
+        item => item.id === food.id
+    );
 
     if (existingItem) {
+
         existingItem.quantity++;
+
     } else {
+
         cart.push({
-            ...food,
+            id: food.id,
+            name: food.name,
+            price: Number(food.price),
+            image_url: food.image_url,
             quantity: 1
         });
     }
 
     updateCart();
-
 }
 
 
-// UPDATE CART
+// 17. UPDATE CART
 
 function updateCart() {
 
@@ -348,69 +462,76 @@ function updateCart() {
         0
     );
 
-    cartCount.innerText = `${totalItems} Items`;
+    cartCount.textContent = `${totalItems} Items`;
 
-    cartTotal.innerText = `₹${totalPrice}`;
+    cartTotal.textContent = formatPrice(totalPrice);
 
-    finalCartTotal.innerText = `₹${totalPrice}`;
+    finalCartTotal.textContent = formatPrice(totalPrice);
 
     cartBar.hidden = totalItems === 0;
 
     renderCartItems();
-
 }
 
 
-// SHOW CART ITEMS
+// 18. DISPLAY CART ITEMS
 
 function renderCartItems() {
 
     cartItems.innerHTML = "";
 
     if (cart.length === 0) {
-        cartItems.innerHTML = "<p>Your cart is empty.</p>";
+
+        cartItems.textContent = "Your cart is empty.";
         return;
     }
 
     cart.forEach(item => {
 
-        const row = document.createElement("div");
+        const row = createElement("div", "cart-item");
 
-        row.className = "cart-item";
+        const details = createElement("div");
 
-        row.innerHTML = `
-            <div>
-                <h4>${item.name}</h4>
-                <small>₹${item.price} each</small>
-            </div>
+        const name = createElement("h4", "", item.name);
 
-            <div class="quantity-controls">
+        const price = createElement(
+            "small",
+            "",
+            formatPrice(item.price) + " each"
+        );
 
-                <button class="minus">−</button>
+        details.append(name, price);
 
-                <strong>${item.quantity}</strong>
+        const controls = createElement("div", "quantity-controls");
 
-                <button class="plus">+</button>
+        const minus = createElement("button", "minus", "−");
 
-            </div>
-        `;
+        const quantity = createElement(
+            "strong",
+            "",
+            String(item.quantity)
+        );
 
-        row.querySelector(".minus").addEventListener("click", () => {
+        const plus = createElement("button", "plus", "+");
+
+        minus.addEventListener("click", () => {
             changeQuantity(item.id, -1);
         });
 
-        row.querySelector(".plus").addEventListener("click", () => {
+        plus.addEventListener("click", () => {
             changeQuantity(item.id, 1);
         });
 
+        controls.append(minus, quantity, plus);
+
+        row.append(details, controls);
+
         cartItems.appendChild(row);
-
     });
-
 }
 
 
-// CHANGE QUANTITY
+// 19. CHANGE QUANTITY
 
 function changeQuantity(id, change) {
 
@@ -421,64 +542,68 @@ function changeQuantity(id, change) {
     item.quantity += change;
 
     if (item.quantity <= 0) {
+
         cart = cart.filter(food => food.id !== id);
     }
 
     updateCart();
-
 }
 
 
-// OPEN CART
+// 20. OPEN CART
 
-document.getElementById("viewCartButton").addEventListener("click", () => {
+document.getElementById("viewCartButton")
+    .addEventListener("click", () => {
 
-    cartModal.hidden = false;
-
-});
-
-
-// CLOSE CART
-
-document.getElementById("closeCart").addEventListener("click", () => {
-
-    cartModal.hidden = true;
-
-});
+        cartModal.hidden = false;
+    });
 
 
-// CONTINUE SHOPPING
+// 21. CLOSE CART
 
-document.getElementById("continueShopping").addEventListener("click", () => {
+document.getElementById("closeCart")
+    .addEventListener("click", () => {
 
-    cartModal.hidden = true;
-
-});
-
-
-// BACK TO RESTAURANTS
-
-document.getElementById("backToRestaurants").addEventListener("click", () => {
-
-    menuPage.hidden = true;
-
-    document.querySelector(".hero").hidden = false;
-    document.getElementById("categoriesSection").hidden = false;
-    document.getElementById("restaurants").hidden = false;
-    document.querySelector(".footer").hidden = false;
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-
-});
+        cartModal.hidden = true;
+    });
 
 
-// LOGIN BUTTON
+// 22. CONTINUE SHOPPING
 
-document.querySelector(".login-btn").addEventListener("click", () => {
+document.getElementById("continueShopping")
+    .addEventListener("click", () => {
 
-    alert("KILTA Customer Login Coming Soon!");
+        cartModal.hidden = true;
+    });
 
-});
+
+// 23. BACK TO RESTAURANTS
+
+document.getElementById("backToRestaurants")
+    .addEventListener("click", () => {
+
+        menuPage.hidden = true;
+
+        hero.hidden = false;
+        categoriesSection.hidden = false;
+        restaurantsSection.hidden = false;
+        footer.hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
 
 
-console.log("KILTA Restaurant Menu System Loaded!");
+// 24. LOGIN BUTTON
+
+document.querySelector(".login-btn")
+    .addEventListener("click", () => {
+
+        alert("KILTA Customer Login Coming Soon!");
+    });
+
+
+// 25. START WEBSITE
+
+loadRestaurants();
+
+console.log("KILTA Supabase System Loaded!");
