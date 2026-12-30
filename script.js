@@ -6,14 +6,7 @@
 
 // 1. SUPABASE CONNECTION
 
-const SUPABASE_URL = "https://nimjxucvejstvmhogogw.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_w-TZNnGOrQYHRH0N4_1dTw_sEJkpG2V";
-
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const db = window.kiltaSupabase;
 
 
 // 2. IMAGE FALLBACKS
@@ -595,11 +588,31 @@ document.getElementById("backToRestaurants")
 
 // 24. LOGIN BUTTON
 
-document.querySelector(".login-btn")
-  .addEventListener("click", () => {
-    window.location.href = "customer-login.html";
-  });
+// 24. CUSTOMER LOGIN / ACCOUNT BUTTON
 
+const loginButton = document.querySelector(".login-btn");
+
+async function checkCustomerSession() {
+    const { data: { session } } = await db.auth.getSession();
+
+    loginButton.textContent = session ? "My Account" : "Login";
+}
+
+checkCustomerSession();
+
+db.auth.onAuthStateChange((event, session) => {
+    loginButton.textContent = session ? "My Account" : "Login";
+});
+
+loginButton.addEventListener("click", async () => {
+    const { data: { session } } = await db.auth.getSession();
+
+    if (session) {
+        window.location.href = "customer-dashboard.html";
+    } else {
+        window.location.href = "customer-login.html";
+    }
+});
 
 // 25. START WEBSITE
 

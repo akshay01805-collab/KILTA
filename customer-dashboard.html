@@ -7,7 +7,7 @@
   <title>KILTA | My Account</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script src="supabase.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -150,16 +150,7 @@
 </main>
 
 <script>
-  const SUPABASE_URL =
-    "https://nimjxucvejstvmhogogw.supabase.co";
-
-  const SUPABASE_KEY =
-    "sb_publishable_w-TZNnGOrQYHRH0N4_1dTw_sEJkpG2V";
-
-  const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+ const client = window.kiltaSupabase;
 
   let currentUser = null;
 
