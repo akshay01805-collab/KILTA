@@ -227,14 +227,59 @@
       message.style.color = error ? "red" : "green";
     });
 
-  async function loadOrders() {
+
+async function loadOrders() {
     const ordersList = document.getElementById("ordersList");
 
-    // Customer order history will be connected after
-    // adding a customer_id column and secure order policies.
-    ordersList.textContent =
-      "Order history connection will be added in the next step.";
-  }
+    ordersList.textContent = "Loading your orders...";
+
+    const { data: orders, error } = await client
+        .from("orders")
+        .select("id, restaurant_name, items, total_amount, payment_method, status, created_at")
+        .eq("customer_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Order history error:", error);
+        ordersList.textContent = "Unable to load orders. Please try again.";
+        return;
+    }
+
+    if (!orders || orders.length === 0) {
+        ordersList.textContent = "You haven't placed any orders yet.";
+        return;
+    }
+
+    ordersList.innerHTML = "";
+
+    orders.forEach(order => {
+        const card = document.createElement("div");
+        card.style.cssText = "background:#fff;padding:18px;margin:15px 0;border:1px solid #eee;border-radius:10px;";
+
+        const title = document.createElement("h3");
+        title.textContent = order.restaurant_name || "KILTA Order";
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + order.status.replaceAll("_", " ").toUpperCase();
+
+        const items = document.createElement("p");
+        items.textContent = "Items: " + (Array.isArray(order.items)
+            ? order.items.map(item => `${item.name} × ${item.quantity}`).join(", ")
+            : "Order details unavailable");
+
+        const total = document.createElement("p");
+        total.textContent = "Total: ₹" + Number(order.total_amount).toFixed(2);
+
+        const payment = document.createElement("p");
+        payment.textContent = "Payment: " + order.payment_method;
+
+        const date = document.createElement("p");
+        date.textContent = "Date: " + new Date(order.created_at).toLocaleString("en-IN");
+
+        card.append(title, status, items, total, payment, date);
+        ordersList.appendChild(card);
+    });
+}
 
   document.getElementById("logoutButton")
     .addEventListener("click", async () => {
