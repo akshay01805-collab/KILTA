@@ -307,12 +307,9 @@ console.log("Logged in User ID:", user?.id);
     button.disabled = true;
     button.textContent = "Placing Order...";
 
-    const { data, error } = await db
-        .from("orders")
-        .insert([orderData])
-        .select()
-        .single();
-
+    const { error } = await db
+    .from("orders")
+    .insert([orderData]);
     button.disabled = false;
     button.textContent = "Place Order";
 
@@ -325,7 +322,7 @@ console.log("Logged in User ID:", user?.id);
     sessionStorage.removeItem("kiltaCart");
     sessionStorage.removeItem("kiltaRestaurant");
 
-    alert("Congratulations! Your KILTA order has been placed successfully. Order ID: " + data.id);
+    alert("Congratulations! Your KILTA order has been placed successfully!");
 
     window.location.href = "customer-dashboard.html";
 });
