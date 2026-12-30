@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KILTA | Checkout</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .checkout-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .checkout-card {
+            background: white;
+            padding: 22px;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .checkout-card h2 { margin-top: 0; }
+        .checkout-card input {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0 14px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+        .checkout-item, .bill-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .bill-total {
+            font-size: 20px;
+            font-weight: bold;
+            border-top: 2px solid #222;
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+        .tip-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+        .tip-options button {
+            padding: 10px 17px;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .tip-options button.active {
+            background: black;
+            color: white;
+        }
+        .place-order-btn {
+            width: 100%;
+            padding: 16px;
+            background: black;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: black;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="checkout-container">
+
+    <a href="index.html" class="back-link">← Back To KILTA</a>
+
+    <h1>Checkout</h1>
+    <p>Complete your order with KILTA.</p>
+
+    <div class="checkout-card">
+        <h2>Delivery Details</h2>
+
+        <label>Full Name</label>
+        <input type="text" id="customerName" placeholder="Enter your name">
+
+        <label>Mobile Number</label>
+        <input type="tel" id="customerPhone" placeholder="Enter mobile number">
+
+        <label>Delivery Address</label>
+        <input type="text" id="customerAddress" placeholder="House number, street, area">
+
+        <label>Landmark (Optional)</label>
+        <input type="text" id="customerLandmark" placeholder="Nearby landmark">
+    </div>
+
+    <div class="checkout-card">
+        <h2 id="restaurantName">Your Order</h2>
+        <div id="checkoutItems"></div>
+    </div>
+
+    <div class="checkout-card">
+        <h2>Support Your Delivery Partner</h2>
+        <p>Add an optional tip for your rider. 100% goes to your delivery partner.</p>
+
+        <div class="tip-options">
+            <button type="button" class="active" data-tip="0">No Tip</button>
+            <button type="button" data-tip="10">₹10</button>
+            <button type="button" data-tip="20">₹20</button>
+            <button type="button" data-tip="30">₹30</button>
+            <button type="button" data-tip="50">₹50</button>
+        </div>
+
+        <input type="number" id="customTip" min="0" placeholder="Or enter custom tip (₹)">
+    </div>
+
+    <div class="checkout-card">
+        <h2>Bill Summary</h2>
+
+        <div class="bill-row">
+            <span>Item Subtotal</span>
+            <strong id="itemSubtotal">₹0</strong>
+        </div>
+
+        <div class="bill-row">
+            <span>Delivery Charge</span>
+            <strong>₹35</strong>
+        </div>
+
+        <div class="bill-row">
+            <span>Platform Fee (9%)</span>
+            <strong id="platformFee">₹0</strong>
+        </div>
+
+        <div class="bill-row">
+            <span>Rider Tip</span>
+            <strong id="riderTip">₹0</strong>
+        </div>
+
+        <div class="bill-row bill-total">
+            <span>Grand Total</span>
+            <strong id="grandTotal">₹35</strong>
+        </div>
+    </div>
+
+    <div class="checkout-card">
+        <h2>Payment Method</h2>
+        <p>Cash On Delivery (COD)</p>
+    </div>
+
+    <button class="place-order-btn" id="placeOrderButton">
+        Place Order
+    </button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>
+    const cart = JSON.parse(sessionStorage.getItem("kiltaCart") || "[]");
+    const restaurant = JSON.parse(sessionStorage.getItem("kiltaRestaurant") || "null");
+
+    const checkoutItems = document.getElementById("checkoutItems");
+    const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+
+    let selectedTip = 0;
+
+    if (!cart.length || !restaurant) {
+        alert("Your cart is empty. Please add items first.");
+        window.location.href = "index.html";
+    }
+
+    document.getElementById("restaurantName").textContent =
+        restaurant ? restaurant.name : "Your Order";
+
+    cart.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "checkout-item";
+        const name = document.createElement("span");
+        name.textContent = `${item.name} × ${item.quantity}`;
+        const price = document.createElement("strong");
+        price.textContent = "₹" + (Number(item.price) * Number(item.quantity));
+        row.append(name, price);
+        checkoutItems.appendChild(row);
+    });
+
+    function updateBill() {
+        const custom = document.getElementById("customTip").value;
+        const tip = custom !== "" ? Math.max(0, Number(custom)) : selectedTip;
+        const fee = Math.round(subtotal * 0.09);
+        const total = subtotal + 35 + fee + tip;
+
+        document.getElementById("itemSubtotal").textContent = "₹" + subtotal;
+        document.getElementById("platformFee").textContent = "₹" + fee;
+        document.getElementById("riderTip").textContent = "₹" + tip;
+        document.getElementById("grandTotal").textContent = "₹" + total;
+    }
+
+    document.querySelectorAll("[data-tip]").forEach(button => {
+        button.addEventListener("click", () => {
+            selectedTip = Number(button.dataset.tip);
+            document.getElementById("customTip").value = "";
+            document.querySelectorAll("[data-tip]").forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
+            updateBill();
+        });
+    });
+
+    document.getElementById("customTip").addEventListener("input", () => {
+        document.querySelectorAll("[data-tip]").forEach(btn => btn.classList.remove("active"));
+        updateBill();
+    });
+
+    updateBill();
+    async function loadCustomerDetails() {
+    const db = window.kiltaSupabase;
+
+    const { data: { user }, error } = await db.auth.getUser();
+
+    if (error || !user) return;
+
+    const { data: profile } = await db
+        .from("customer_profiles")
+        .select("full_name, phone, address")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (profile) {
+        document.getElementById("customerName").value = profile.full_name || "";
+        document.getElementById("customerPhone").value = profile.phone || "";
+        document.getElementById("customerAddress").value = profile.address || "";
+    }
+}
+
+loadCustomerDetails();
+
+document.getElementById("placeOrderButton").addEventListener("click", async () => {
+    const db = window.kiltaSupabase;
+
+    const name = document.getElementById("customerName").value.trim();
+    const phone = document.getElementById("customerPhone").value.trim();
+    const address = document.getElementById("customerAddress").value.trim();
+    const landmark = document.getElementById("customerLandmark").value.trim();
+
+    const button = document.getElementById("placeOrderButton");
+
+    if (!name || !phone || !address) {
+        alert("Please fill in your name, mobile number and delivery address.");
+        return;
+    }
+
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+        alert("Please enter a valid 10-digit mobile number.");
+        return;
+    }
+
+    if (!cart.length || !restaurant) {
+        alert("Your cart is empty.");
+        return;
+    }
+
+    const { data: { user }, error: authError } = await db.auth.getUser();
+
+    if (authError || !user) {
+        alert("Please login before placing your order.");
+        window.location.href = "customer-login.html";
+        return;
+    }
+
+    const customTip = document.getElementById("customTip").value;
+    const tip = customTip !== "" ? Math.max(0, Number(customTip)) : selectedTip;
+
+    if (!Number.isFinite(tip) || tip > 10000) {
+        alert("Please enter a valid tip amount.");
+        return;
+    }
+
+    const fee = Math.round(subtotal * 0.09);
+    const delivery = 35;
+    const total = subtotal + delivery + fee + tip;
+
+    const orderData = {
+        customer_id: user.id,
+        customer_name: name,
+        phone: phone,
+        address: address,
+        landmark: landmark,
+        restaurant_id: restaurant.id,
+        restaurant_name: restaurant.name,
+        items: cart,
+        total_amount: total,
+        delivery_charge: delivery,
+        platform_fee: fee,
+        rider_tip: tip,
+        payment_method: "Cash On Delivery",
+        status: "Pending"
+    };
+
+    button.disabled = true;
+    button.textContent = "Placing Order...";
+
+    const { data, error } = await db
+        .from("orders")
+        .insert([orderData])
+        .select()
+        .single();
+
+    button.disabled = false;
+    button.textContent = "Place Order";
+
+    if (error) {
+        console.error("Order error:", error);
+        alert("Order could not be placed: " + error.message);
+        return;
+    }
+
+    sessionStorage.removeItem("kiltaCart");
+    sessionStorage.removeItem("kiltaRestaurant");
+
+    alert("Congratulations! Your KILTA order has been placed successfully. Order ID: " + data.id);
+
+    window.location.href = "customer-dashboard.html";
+});
+
+</script>
+
+</body>
+</html>

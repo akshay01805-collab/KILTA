@@ -619,3 +619,22 @@ loginButton.addEventListener("click", async () => {
 loadRestaurants();
 
 console.log("KILTA Supabase System Loaded!");
+const checkoutButton = document.getElementById("checkoutButton");
+
+if (checkoutButton) {
+    checkoutButton.addEventListener("click", () => {
+        if (!cart.length) {
+            alert("Your cart is empty!");
+            return;
+        }
+
+        sessionStorage.setItem("kiltaCart", JSON.stringify(cart));
+
+        sessionStorage.setItem("kiltaRestaurant", JSON.stringify({
+            id: currentRestaurant.id,
+            name: getRestaurantName(currentRestaurant)
+        }));
+
+        window.location.href = "checkout.html";
+    });
+}
