@@ -268,7 +268,7 @@ document.getElementById("placeOrderButton").addEventListener("click", async () =
     }
 
     const { data: { user }, error: authError } = await db.auth.getUser();
-
+console.log("Logged in User ID:", user?.id);
     if (authError || !user) {
         alert("Please login before placing your order.");
         window.location.href = "customer-login.html";
