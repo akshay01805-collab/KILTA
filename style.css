@@ -775,3 +775,34 @@ body {
         bottom: 12px;
     }
 }
+
+/* KILTA PARTNER LOGIN */
+
+.partner-login {
+    margin: 25px auto;
+    text-align: center;
+}
+
+.partner-login h3 {
+    font-size: 16px;
+    margin-bottom: 14px;
+}
+
+.partner-links {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.partner-links a {
+    color: inherit;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.partner-links a:hover {
+    text-decoration: underline;
+}
