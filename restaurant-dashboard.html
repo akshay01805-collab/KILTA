@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -326,6 +325,44 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* KILTA Live Order Notification */
+.order-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: min(360px, calc(100% - 30px));
+  background: #17452D;
+  color: #ffffff;
+  padding: 18px 20px;
+  border-radius: 14px;
+  box-shadow: 0 10px 35px rgba(0,0,0,.22);
+  z-index: 9999;
+  display: none;
+  animation: notificationSlide .3s ease;
+}
+
+.order-notification h3 {
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.order-notification p {
+  font-size: 13px;
+  color: #DCEBDD;
+  line-height: 1.5;
+}
+
+@keyframes notificationSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media(max-width: 700px) {
   header {
     padding: 16px 5%;
@@ -460,6 +497,11 @@ button:disabled {
 
 </main>
 
+<div id="orderNotification" class="order-notification" role="status" aria-live="polite">
+  <h3>🔔 New Order Received!</h3>
+  <p id="notificationMessage">A new customer order has arrived.</p>
+</div>
+
 <script>
 const db = window.kiltaSupabase;
 
@@ -468,6 +510,8 @@ const ordersList = document.getElementById("ordersList");
 
 let currentRestaurantId = "";
 let currentRestaurantName = "";
+let ordersChannel = null;
+let notificationTimer = null;
 
 const statusOptions = [
   "pending",
@@ -518,18 +562,109 @@ function formatDate(value) {
   return date.toLocaleString("en-IN");
 }
 
-async function checkLogin() {
-  const { data: sessionData, error: sessionError } =
-  await db.auth.getSession();
+/* Show New Order Popup */
+function showOrderNotification(order) {
+  const notification = document.getElementById("orderNotification");
+  const notificationMessage = document.getElementById("notificationMessage");
 
-const session = sessionData.session;
+  const orderShortId = String(order.id || "").slice(0, 8);
 
-if (sessionError || !session) {
-  window.location.replace("restaurant-login.html");
-  return false;
+  notificationMessage.textContent =
+    `Order #${orderShortId} received. Please check your orders.`;
+
+  notification.style.display = "block";
+
+  if (notificationTimer) {
+    clearTimeout(notificationTimer);
+  }
+
+  notificationTimer = setTimeout(() => {
+    notification.style.display = "none";
+  }, 8000);
 }
 
-const { data, error } = await db.auth.getUser();
+/* Notification Sound */
+function playNotificationSound() {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    const audioContext = new AudioContextClass();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+    oscillator.frequency.setValueAtTime(1175, audioContext.currentTime + 0.13);
+
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, audioContext.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.45);
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.46);
+
+    oscillator.onended = () => audioContext.close();
+
+  } catch (error) {
+    console.warn("Notification sound could not play:", error);
+  }
+}
+
+/* Supabase Realtime Subscription */
+function subscribeToRestaurantOrders() {
+  if (!currentRestaurantId) return;
+
+  if (ordersChannel) {
+    db.removeChannel(ordersChannel);
+    ordersChannel = null;
+  }
+
+  ordersChannel = db
+    .channel("restaurant-orders-" + currentRestaurantId)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "orders",
+        filter: "restaurant_id=eq." + currentRestaurantId
+      },
+      async (payload) => {
+
+        showOrderNotification(payload.new);
+        playNotificationSound();
+
+        await loadOrders();
+      }
+    )
+    .subscribe((status) => {
+      console.log("Restaurant orders realtime status:", status);
+    });
+}
+
+async function checkLogin() {
+  const { data: sessionData, error: sessionError } =
+    await db.auth.getSession();
+
+  const session = sessionData.session;
+
+  if (sessionError || !session) {
+    window.location.replace("restaurant-login.html");
+    return false;
+  }
+
+  const { data, error } = await db.auth.getUser();
 
   if (error || !data.user) {
     window.location.href = "restaurant-login.html";
@@ -749,28 +884,37 @@ async function updateOrderStatus(orderId, newStatus, button) {
   button.disabled = true;
   button.textContent = "Updating...";
 
-  const { data, error } = await db
-    .from("orders")
-    .update({ status: newStatus })
-    .eq("id", orderId)
-    .eq("restaurant_id", currentRestaurantId)
-    .select("id")
-    .maybeSingle();
+  try {
+    const { data, error } = await db
+      .from("orders")
+      .update({ status: newStatus })
+      .eq("id", orderId)
+      .select("id")
+      .maybeSingle();
 
-  if (error || !data) {
+    if (error) {
+      throw error;
+    }
+
+    if (!data) {
+      throw new Error("No matching order updated. Check restaurant RLS policy.");
+    }
+
+    alert("Order status updated successfully!");
+
+    await loadOrders();
+
+  } catch (error) {
+    console.error("Order status update error:", error);
+
     alert(
       "Status update nahi hua: " +
-      (error?.message || "No matching order updated")
+      (error.message || "Unknown error")
     );
 
     button.disabled = false;
     button.textContent = "Update Status";
-    return;
   }
-
-  alert("Order status updated successfully!");
-
-  await loadOrders();
 }
 
 document.getElementById("refreshBtn")
@@ -793,6 +937,7 @@ async function startDashboard() {
 
   if (allowed) {
     await loadOrders();
+    subscribeToRestaurantOrders();
   }
 }
 
