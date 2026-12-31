@@ -483,7 +483,17 @@ function itemText(items) {
 
 async function checkRider() {
 
-  const { data, error } = await db.auth.getUser();
+  const { data: sessionData, error: sessionError } =
+  await db.auth.getSession();
+
+const session = sessionData.session;
+
+if (sessionError || !session) {
+  window.location.replace("rider-login.html");
+  return false;
+}
+
+const { data, error } = await db.auth.getUser();
 
   if (error || !data.user) {
     window.location.href = "rider-login.html";

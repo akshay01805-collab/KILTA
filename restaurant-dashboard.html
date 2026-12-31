@@ -519,7 +519,17 @@ function formatDate(value) {
 }
 
 async function checkLogin() {
-  const { data, error } = await db.auth.getUser();
+  const { data: sessionData, error: sessionError } =
+  await db.auth.getSession();
+
+const session = sessionData.session;
+
+if (sessionError || !session) {
+  window.location.replace("restaurant-login.html");
+  return false;
+}
+
+const { data, error } = await db.auth.getUser();
 
   if (error || !data.user) {
     window.location.href = "restaurant-login.html";
