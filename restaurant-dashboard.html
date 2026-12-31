@@ -2,186 +2,418 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KILTA | Restaurant Partner</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KILTA | Restaurant Partner</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f5f5;
-      color: #111;
-    }
+:root {
+  --green: #17452D;
+  --dark: #0B1B12;
+  --accent: #3B8B59;
+  --bg: #F3F7F3;
+  --white: #FFFFFF;
+  --text: #17251B;
+  --muted: #718078;
+  --border: #DFE8E0;
+}
 
-    header {
-      background: #111;
-      color: white;
-      padding: 18px 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
 
-    .logo { font-size: 27px; font-weight: 900; letter-spacing: 2px; }
-    .partner-label { font-size: 12px; color: #bbb; margin-top: 3px; }
+button, select {
+  font: inherit;
+}
 
-    button, select { font: inherit; }
+header {
+  background: var(--dark);
+  color: white;
+  padding: 18px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.08);
+}
 
-    .logout {
-      background: white;
-      color: #111;
-      border: 0;
-      border-radius: 6px;
-      padding: 10px 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+.logo {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
 
-    main { max-width: 1100px; margin: auto; padding: 25px 16px; }
+.partner-label {
+  color: #A9B9AD;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 4px;
+  font-weight: bold;
+}
 
-    .welcome { margin-bottom: 22px; }
-    .welcome h1 { font-size: 25px; margin-bottom: 6px; }
-    .welcome p { color: #666; font-size: 14px; }
+.logout {
+  background: white;
+  color: var(--dark);
+  border: none;
+  border-radius: 9px;
+  padding: 11px 20px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 25px;
-    }
+.logout:hover {
+  background: #DCEBDD;
+}
 
-    .stat {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      border: 1px solid #e5e5e5;
-    }
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 35px 22px;
+}
 
-    .stat p { color: #777; font-size: 13px; margin-bottom: 9px; }
-    .stat h2 { font-size: 27px; }
+.welcome {
+  margin-bottom: 28px;
+}
 
-    .orders-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 15px;
-    }
+.welcome h1 {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--dark);
+}
 
-    .orders-heading h2 { font-size: 21px; }
+.welcome p {
+  color: var(--muted);
+  font-size: 14px;
+}
 
-    .refresh {
-      border: 1px solid #111;
-      background: white;
-      border-radius: 6px;
-      padding: 9px 13px;
-      cursor: pointer;
-      font-weight: bold;
-    }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 38px;
+}
 
-    #message {
-      background: white;
-      padding: 16px;
-      border-radius: 8px;
-      margin-bottom: 15px;
-      color: #555;
-    }
+.stat {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 5px 18px rgba(20,60,35,.035);
+  transition: .2s;
+}
 
-    .order-card {
-      background: white;
-      border: 1px solid #e5e5e5;
-      border-radius: 10px;
-      padding: 19px;
-      margin-bottom: 15px;
-    }
+.stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 25px rgba(20,60,35,.08);
+}
 
-    .order-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
+.stat p {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 13px;
+}
 
-    .order-id { font-weight: bold; font-size: 15px; }
-    .order-date { color: #888; font-size: 12px; margin-top: 5px; }
+.stat h2 {
+  font-size: 34px;
+  color: var(--green);
+  font-weight: 800;
+}
 
-    .status {
-      background: #eee;
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: bold;
-    }
+.orders-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
 
-    .details {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 13px;
-      margin-bottom: 16px;
-    }
+.orders-heading h2 {
+  font-size: 22px;
+  color: var(--dark);
+  font-weight: 800;
+}
 
-    .detail { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-    .detail strong { display: block; color: #777; font-size: 12px; }
-    .items {
-      background: #f7f7f7;
-      padding: 13px;
-      border-radius: 7px;
-      margin-bottom: 15px;
-      font-size: 14px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
+.refresh {
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 18px;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
 
-    .order-bottom {
-      border-top: 1px solid #eee;
-      padding-top: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+.refresh:hover,
+.save-status:hover {
+  background: var(--accent);
+}
 
-    .amount { font-size: 19px; font-weight: bold; }
+#message {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 17px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
 
-    .status-control { display: flex; gap: 8px; flex-wrap: wrap; }
+.order-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 24px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 20px rgba(20,60,35,.035);
+  transition: .2s;
+}
 
-    .status-control select {
-      padding: 9px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      background: white;
-    }
+.order-card:hover {
+  border-color: #B8D0BD;
+}
 
-    .save-status {
-      padding: 9px 14px;
-      background: #111;
-      color: white;
-      border: 0;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-    }
+.order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--border);
+}
 
-    button:disabled { opacity: .5; cursor: not-allowed; }
+.order-id {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--dark);
+}
 
-    @media(max-width: 600px) {
-      .stats { grid-template-columns: 1fr 1fr; }
-      .details { grid-template-columns: 1fr; }
-      .order-bottom { align-items: flex-start; }
-      .status-control { width: 100%; }
-      .status-control select { flex: 1; min-width: 130px; }
-      .save-status { flex: 1; }
-    }
-  </style>
+.order-date {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.status {
+  background: #EAF3EC;
+  color: var(--green);
+  padding: 8px 13px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 19px;
+  margin-bottom: 20px;
+}
+
+.detail {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.detail strong {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  margin-bottom: 4px;
+}
+
+.detail a {
+  color: var(--green) !important;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.detail a:hover {
+  text-decoration: underline;
+}
+
+.items {
+  background: #F5F8F5;
+  border: 1px solid #E6EEE7;
+  padding: 16px;
+  border-radius: 11px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.items strong {
+  display: block;
+  color: var(--green);
+  margin-bottom: 6px;
+}
+
+.order-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.amount {
+  font-size: 23px;
+  font-weight: 900;
+  color: var(--green);
+}
+
+.status-control {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.status-control select {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: var(--text);
+  min-width: 145px;
+  outline: none;
+  cursor: pointer;
+}
+
+.status-control select:focus {
+  border-color: var(--accent);
+}
+
+.save-status {
+  padding: 11px 18px;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media(max-width: 700px) {
+  header {
+    padding: 16px 5%;
+  }
+
+  .logo {
+    font-size: 27px;
+  }
+
+  .partner-label {
+    font-size: 9px;
+  }
+
+  main {
+    padding: 25px 15px;
+  }
+
+  .welcome h1 {
+    font-size: 23px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-bottom: 30px;
+  }
+
+  .stat {
+    padding: 17px;
+    border-radius: 13px;
+  }
+
+  .stat h2 {
+    font-size: 27px;
+  }
+
+  .stat p {
+    font-size: 11px;
+  }
+
+  .orders-heading h2 {
+    font-size: 19px;
+  }
+
+  .order-card {
+    padding: 17px;
+    border-radius: 14px;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .order-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .status-control {
+    width: 100%;
+  }
+
+  .status-control select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .save-status {
+    flex: 1;
+  }
+}
+
+@media(max-width: 380px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .status-control {
+    flex-direction: column;
+  }
+
+  .status-control select,
+  .save-status {
+    width: 100%;
+  }
+}
+</style>
 </head>
 
 <body>
@@ -195,6 +427,7 @@
 </header>
 
 <main>
+
   <section class="welcome">
     <h1 id="restaurantName">Loading...</h1>
     <p>Manage your restaurant orders here.</p>
@@ -205,10 +438,12 @@
       <p>Total Orders</p>
       <h2 id="totalOrders">0</h2>
     </div>
+
     <div class="stat">
       <p>Pending Orders</p>
       <h2 id="pendingOrders">0</h2>
     </div>
+
     <div class="stat">
       <p>Completed Orders</p>
       <h2 id="completedOrders">0</h2>
@@ -217,274 +452,341 @@
 
   <div class="orders-heading">
     <h2>My Orders</h2>
-    <button class="refresh" id="refreshBtn">Refresh</button>
+    <button class="refresh" id="refreshBtn">↻ Refresh</button>
   </div>
 
   <div id="message">Loading orders...</div>
   <section id="ordersList"></section>
+
 </main>
 
 <script>
-  const db = window.kiltaSupabase;
+const db = window.kiltaSupabase;
 
-  const message = document.getElementById("message");
-  const ordersList = document.getElementById("ordersList");
+const message = document.getElementById("message");
+const ordersList = document.getElementById("ordersList");
 
-  let currentRestaurant = "";
+let currentRestaurantId = "";
+let currentRestaurantName = "";
 
-  const statusOptions = [
-    "pending",
-    "accepted",
-    "preparing",
-    "ready",
-    "completed",
-    "rejected",
-    "cancelled"
-  ];
+const statusOptions = [
+  "pending",
+  "accepted",
+  "rejected",
+  "preparing",
+  "ready"
+];
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function formatItems(items) {
+  if (Array.isArray(items)) {
+    return items.map(item => {
+      if (typeof item === "string") return item;
+
+      const name = item.name || item.item_name || item.title || "Item";
+      const quantity = item.quantity || item.qty || 1;
+
+      return `${name} x ${quantity}`;
+    }).join("\n");
   }
 
-  function formatItems(items) {
-    if (Array.isArray(items)) {
-      return items.map(item => {
-        if (typeof item === "string") return item;
-
-        const name = item.name || item.item_name || item.title || "Item";
-        const quantity = item.quantity || item.qty || 1;
-        return `${name} x ${quantity}`;
-      }).join("\n");
-    }
-
-    if (items && typeof items === "object") {
-      return JSON.stringify(items, null, 2);
-    }
-
-    return String(items || "No item details");
+  if (items && typeof items === "object") {
+    return JSON.stringify(items, null, 2);
   }
 
-  function formatDate(value) {
-    if (!value) return "Date unavailable";
+  return String(items || "No item details");
+}
 
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "Date unavailable";
+function formatDate(value) {
+  if (!value) return "Date unavailable";
 
-    return date.toLocaleString("en-IN");
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
   }
 
-  async function checkLogin() {
-    const { data, error } = await db.auth.getUser();
+  return date.toLocaleString("en-IN");
+}
 
-    if (error || !data.user) {
-      window.location.href = "restaurant-login.html";
-      return false;
+async function checkLogin() {
+  const { data, error } = await db.auth.getUser();
+
+  if (error || !data.user) {
+    window.location.href = "restaurant-login.html";
+    return false;
+  }
+
+  const { data: profile, error: profileError } = await db
+    .from("staff_profiles")
+    .select("role, is_active, restaurant_id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if (
+    profileError ||
+    !profile ||
+    profile.role !== "restaurant" ||
+    profile.is_active !== true ||
+    !profile.restaurant_id
+  ) {
+    await db.auth.signOut();
+    alert("Restaurant partner access denied.");
+    window.location.href = "restaurant-login.html";
+    return false;
+  }
+
+  currentRestaurantId = profile.restaurant_id;
+
+  const { data: restaurant, error: restaurantError } = await db
+    .from("restaurants")
+    .select('"Name"')
+    .eq("id", currentRestaurantId)
+    .single();
+
+  if (restaurantError || !restaurant) {
+    message.textContent =
+      "Restaurant details could not be loaded: " +
+      (restaurantError?.message || "Restaurant not found");
+    return false;
+  }
+
+  currentRestaurantName = restaurant.Name;
+
+  document.getElementById("restaurantName").textContent =
+    currentRestaurantName + " Dashboard";
+
+  return true;
+}
+
+async function loadOrders() {
+  if (!currentRestaurantId) return;
+
+  message.textContent = "Loading orders...";
+  ordersList.innerHTML = "";
+
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .eq("restaurant_id", currentRestaurantId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Orders load nahi hue: " + error.message;
+    return;
+  }
+
+  const orders = data || [];
+
+  document.getElementById("totalOrders").textContent =
+    orders.length;
+
+  document.getElementById("pendingOrders").textContent =
+    orders.filter(o =>
+      String(o.status).toLowerCase() === "pending"
+    ).length;
+
+  document.getElementById("completedOrders").textContent =
+    orders.filter(o =>
+      ["delivered", "completed"].includes(
+        String(o.status).toLowerCase()
+      )
+    ).length;
+
+  if (orders.length === 0) {
+    message.textContent = "Abhi koi order nahi hai.";
+    return;
+  }
+
+  message.textContent = "";
+
+  orders.forEach(order => {
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const currentStatus = String(order.status || "pending");
+    const options = [...statusOptions];
+
+    if (!options.includes(currentStatus)) {
+      options.push(currentStatus);
     }
 
-    const { data: profile, error: profileError } = await db
-      .from("staff_profiles")
-      .select("role, is_active, restaurant_id")
-      .eq("user_id", data.user.id)
-      .single();
+    const optionsHTML = options.map(status => `
+      <option value="${escapeHTML(status)}"
+        ${status === currentStatus ? "selected" : ""}>
+        ${escapeHTML(status)}
+      </option>
+    `).join("");
 
-    if (
-      profileError ||
-      !profile ||
-      profile.role !== "restaurant" ||
-      profile.is_active !== true ||
-      !profile.restaurant_id
-    ) {
-      await db.auth.signOut();
-      alert("Restaurant partner access denied.");
-      window.location.href = "restaurant-login.html";
-      return false;
-    }
+    const hasLocation =
+      order.delivery_latitude !== null &&
+      order.delivery_latitude !== undefined &&
+      order.delivery_longitude !== null &&
+      order.delivery_longitude !== undefined;
 
-    const { data: restaurantName, error: nameError } = await db.rpc(
-      "get_my_restaurant_name"
+    const customerLocationLink = hasLocation
+      ? `https://www.google.com/maps?q=${encodeURIComponent(order.delivery_latitude)},${encodeURIComponent(order.delivery_longitude)}`
+      : null;
+
+    card.innerHTML = `
+      <div class="order-top">
+        <div>
+          <div class="order-id">
+            Order #${escapeHTML(String(order.id).slice(0, 8))}
+          </div>
+          <div class="order-date">
+            ${escapeHTML(formatDate(order.created_at))}
+          </div>
+        </div>
+
+        <span class="status">
+          ${escapeHTML(currentStatus)}
+        </span>
+      </div>
+
+      <div class="details">
+        <div class="detail">
+          <strong>Customer</strong>
+          ${escapeHTML(order.customer_name)}
+        </div>
+
+        <div class="detail">
+          <strong>Phone</strong>
+          ${escapeHTML(order.phone)}
+        </div>
+
+        <div class="detail">
+          <strong>Delivery Address</strong>
+          ${escapeHTML(order.address)}
+        </div>
+
+        <div class="detail">
+          <strong>Customer Location</strong>
+          ${
+            customerLocationLink
+              ? `<a href="${customerLocationLink}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                   📍 View On Google Maps
+                 </a>`
+              : "Location not available"
+          }
+        </div>
+
+        <div class="detail">
+          <strong>Payment Method</strong>
+          ${escapeHTML(order.payment_method)}
+        </div>
+      </div>
+
+      <div class="items">
+        <strong>Order Items</strong>
+        ${escapeHTML(formatItems(order.items))}
+      </div>
+
+      <div class="order-bottom">
+        <div class="amount">
+          ₹${escapeHTML(order.total_amount)}
+        </div>
+
+        <div class="status-control">
+          <select aria-label="Update order status">
+            ${optionsHTML}
+          </select>
+
+          <button class="save-status">
+            Update Status
+          </button>
+        </div>
+      </div>
+    `;
+
+    const select = card.querySelector("select");
+    const button = card.querySelector(".save-status");
+
+    button.addEventListener("click", () => {
+      updateOrderStatus(
+        order.id,
+        select.value,
+        button
+      );
+    });
+
+    ordersList.appendChild(card);
+  });
+}
+
+async function updateOrderStatus(orderId, newStatus, button) {
+  if (!currentRestaurantId) {
+    alert("Restaurant session not found. Please login again.");
+    return;
+  }
+
+  if (!statusOptions.includes(newStatus)) {
+    alert("Invalid order status.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  const { data, error } = await db
+    .from("orders")
+    .update({ status: newStatus })
+    .eq("id", orderId)
+    .eq("restaurant_id", currentRestaurantId)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    alert(
+      "Status update nahi hua: " +
+      (error?.message || "No matching order updated")
     );
 
-    if (nameError || !restaurantName) {
-      message.textContent = "Restaurant details could not be loaded.";
-      return false;
-    }
-
-    currentRestaurant = restaurantName;
-    document.getElementById("restaurantName").textContent =
-      restaurantName + " Dashboard";
-
-    return true;
+    button.disabled = false;
+    button.textContent = "Update Status";
+    return;
   }
 
-  async function loadOrders() {
-    message.textContent = "Loading orders...";
-    ordersList.innerHTML = "";
+  alert("Order status updated successfully!");
 
-    const { data, error } = await db
-      .from("orders")
-      .select("*")
-      .eq("restaurant_name", currentRestaurant)
-      .order("created_at", { ascending: false });
+  await loadOrders();
+}
 
-    if (error) {
-      message.textContent = "Orders load nahi hue: " + error.message;
-      return;
-    }
+document.getElementById("refreshBtn")
+  .addEventListener("click", loadOrders);
 
-    const orders = data || [];
-
-    document.getElementById("totalOrders").textContent = orders.length;
-
-    document.getElementById("pendingOrders").textContent =
-      orders.filter(o => String(o.status).toLowerCase() === "pending").length;
-
-    document.getElementById("completedOrders").textContent =
-      orders.filter(o => ["completed", "delivered"].includes(
-        String(o.status).toLowerCase()
-      )).length;
-
-    if (orders.length === 0) {
-      message.textContent = "Abhi koi order nahi hai.";
-      return;
-    }
-
-    message.textContent = "";
-
-    orders.forEach(order => {
-      const card = document.createElement("article");
-      card.className = "order-card";
-
-      const currentStatus = String(order.status || "Pending");
-      const options = [...statusOptions];
-
-      if (!options.some(s => s.toLowerCase() === currentStatus.toLowerCase())) {
-        options.push(currentStatus);
-      }
-
-      const optionsHTML = options.map(status => `
-        <option value="${escapeHTML(status)}"
-          ${status.toLowerCase() === currentStatus.toLowerCase() ? "selected" : ""}>
-          ${escapeHTML(status)}
-        </option>
-      `).join("");
-const customerLocationLink =
-    order.delivery_latitude !== null &&
-    order.delivery_longitude !== null
-        ? `https://www.google.com/maps?q=${order.delivery_latitude},${order.delivery_longitude}`
-        : null;
-      card.innerHTML = `
-        <div class="order-top">
-          <div>
-            <div class="order-id">Order #${escapeHTML(String(order.id).slice(0, 8))}</div>
-            <div class="order-date">${escapeHTML(formatDate(order.created_at))}</div>
-          </div>
-          <span class="status">${escapeHTML(currentStatus)}</span>
-        </div>
-
-        <div class="details">
-          <div class="detail">
-            <strong>Customer</strong>
-            ${escapeHTML(order.customer_name)}
-          </div>
-          <div class="detail">
-            <strong>Phone</strong>
-            ${escapeHTML(order.phone)}
-          </div>
-          <div class="detail">
-            <strong>Delivery Address</strong>
-            ${escapeHTML(order.address)}
-          </div>
-          <div class="detail">
-    <strong>Customer Location</strong>
-    ${
-        customerLocationLink
-            ? `<a href="${customerLocationLink}"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 style="display:inline-block;color:#17452D;font-weight:bold;margin-top:5px;">
-                 📍 View On Google Maps
-               </a>`
-            : "Location not available"
-    }
-</div>
-          <div class="detail">
-            <strong>Payment Method</strong>
-            ${escapeHTML(order.payment_method)}
-          </div>
-        </div>
-
-        <div class="items"><strong>Order Items</strong>
-${escapeHTML(formatItems(order.items))}</div>
-
-        <div class="order-bottom">
-          <div class="amount">₹${escapeHTML(order.total_amount)}</div>
-          <div class="status-control">
-            <select aria-label="Update order status">${optionsHTML}</select>
-            <button class="save-status">Update Status</button>
-          </div>
-        </div>
-      `;
-
-      const select = card.querySelector("select");
-      const button = card.querySelector(".save-status");
-
-      button.addEventListener("click", () => {
-        updateOrderStatus(order.id, select.value, button, card);
-      });
-
-      ordersList.appendChild(card);
-    });
-  }
-
-  async function updateOrderStatus(orderId, newStatus, button, card) {
-    button.disabled = true;
-    button.textContent = "Updating...";
-
-    const { data, error } = await db
-      .from("orders")
-      .update({ status: newStatus })
-      .eq("id", orderId)
-      .select("id")
-      .single();
-
-    if (error || !data) {
-      alert("Status update nahi hua: " + (error?.message || "No order updated"));
-      button.disabled = false;
-      button.textContent = "Update Status";
-      return;
-    }
-
-    alert("Order status updated successfully!");
-    await loadOrders();
-  }
-
-  document.getElementById("refreshBtn").addEventListener("click", loadOrders);
-
-  document.getElementById("logoutBtn").addEventListener("click", async () => {
+document.getElementById("logoutBtn")
+  .addEventListener("click", async () => {
     await db.auth.signOut();
     window.location.href = "restaurant-login.html";
   });
 
-  async function startDashboard() {
-    if (!db) {
-      message.textContent = "Supabase connection not found. Check supabase.js.";
-      return;
-    }
-
-    const allowed = await checkLogin();
-
-    if (allowed) {
-      await loadOrders();
-    }
+async function startDashboard() {
+  if (!db) {
+    message.textContent =
+      "Supabase connection not found. Check supabase.js.";
+    return;
   }
 
-  startDashboard();
+  const allowed = await checkLogin();
+
+  if (allowed) {
+    await loadOrders();
+  }
+}
+
+startDashboard();
 </script>
 
 </body>
