@@ -373,7 +373,11 @@
           ${escapeHTML(status)}
         </option>
       `).join("");
-
+const customerLocationLink =
+    order.delivery_latitude !== null &&
+    order.delivery_longitude !== null
+        ? `https://www.google.com/maps?q=${order.delivery_latitude},${order.delivery_longitude}`
+        : null;
       card.innerHTML = `
         <div class="order-top">
           <div>
@@ -396,6 +400,19 @@
             <strong>Delivery Address</strong>
             ${escapeHTML(order.address)}
           </div>
+          <div class="detail">
+    <strong>Customer Location</strong>
+    ${
+        customerLocationLink
+            ? `<a href="${customerLocationLink}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 style="display:inline-block;color:#17452D;font-weight:bold;margin-top:5px;">
+                 📍 View On Google Maps
+               </a>`
+            : "Location not available"
+    }
+</div>
           <div class="detail">
             <strong>Payment Method</strong>
             ${escapeHTML(order.payment_method)}
