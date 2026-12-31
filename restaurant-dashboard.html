@@ -885,38 +885,25 @@ async function updateOrderStatus(orderId, newStatus, button) {
   button.textContent = "Updating...";
 
   try {
-    const { data, error } = await db
+    const { error } = await db
       .from("orders")
       .update({ status: newStatus })
       .eq("id", orderId)
-      .select("id")
-      .maybeSingle();
+      .eq("restaurant_id", currentRestaurantId);
 
-    if (error) {
-      throw error;
-    }
-
-    if (!data) {
-      throw new Error("No matching order updated. Check restaurant RLS policy.");
-    }
-
-    alert("Order status updated successfully!");
+    if (error) throw error;
 
     await loadOrders();
+    alert("Order status updated successfully!");
 
   } catch (error) {
     console.error("Order status update error:", error);
-
-    alert(
-      "Status update nahi hua: " +
-      (error.message || "Unknown error")
-    );
+    alert("Status update nahi hua: " + error.message);
 
     button.disabled = false;
     button.textContent = "Update Status";
   }
 }
-
 document.getElementById("refreshBtn")
   .addEventListener("click", loadOrders);
 
