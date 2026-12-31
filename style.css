@@ -1335,3 +1335,28 @@ button {
         font-size: 36px !important;
     }
 }
+/* KILTA CHECKOUT BUTTON FIX */
+
+#checkoutButton.checkout-button {
+    display: block !important;
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 22px auto 5px !important;
+    padding: 18px 25px !important;
+
+    background: #17452D !important;
+    color: #ffffff !important;
+
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+
+    border: none !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+}
+
+#checkoutButton.checkout-button:hover {
+    background: #0B1B12 !important;
+}

@@ -2,94 +2,504 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KILTA Admin Dashboard</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Arial, sans-serif; background: #f5f5f5; color: #111; }
-    header {
-      background: #111; color: white; padding: 20px 5%;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    header h2 { letter-spacing: 3px; }
-    button {
-      padding: 10px 18px; background: white; color: #111;
-      border: 0; border-radius: 6px; cursor: pointer;
-    }
-    main { max-width: 1100px; margin: 35px auto; padding: 0 18px; }
-    .welcome { margin-bottom: 25px; }
-    .welcome p { color: #777; margin-top: 7px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KILTA Admin Dashboard</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F3F7F3;
+    color: #17251B;
+}
+
+header {
+    background: #0B1B12;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    letter-spacing: 3px;
+}
+
+button {
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+header button {
+    background: white;
+    color: #17452D;
+}
+
+main {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome p {
+    color: #718078;
+    margin-top: 7px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.stat, .panel {
+    background: white;
+    border: 1px solid #DFE8E0;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.stat p {
+    color: #718078;
+    font-size: 13px;
+}
+
+.stat h2 {
+    font-size: 30px;
+    margin-top: 10px;
+    color: #17452D;
+}
+
+.delivery-manager {
+    margin-bottom: 30px;
+}
+
+.delivery-manager h2 {
+    color: #17452D;
+}
+
+.map-description {
+    color: #718078;
+    margin: 10px 0 20px;
+    line-height: 1.6;
+}
+
+.map-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.map-actions button {
+    background: #17452D;
+    color: white;
+}
+
+#clearAreaButton {
+    background: #E9EFEA;
+    color: #17452D;
+}
+
+.map-actions button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#kiltaDeliveryMap {
+    width: 100%;
+    height: 450px;
+    border-radius: 13px;
+    border: 1px solid #DFE8E0;
+    z-index: 1;
+}
+
+#mapMessage {
+    margin-top: 14px;
+    color: #17452D;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.empty {
+    color: #888;
+    padding: 25px 0;
+    text-align: center;
+}
+
+@media(max-width:600px) {
     .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 15px; margin-bottom: 30px;
+        grid-template-columns: 1fr;
     }
-    .stat, .panel {
-      background: white; border: 1px solid #e5e5e5;
-      border-radius: 12px; padding: 22px;
+
+    #kiltaDeliveryMap {
+        height: 350px;
     }
-    .stat p { color: #777; font-size: 13px; }
-    .stat h2 { font-size: 30px; margin-top: 10px; }
-    .empty { color: #888; padding: 25px 0; text-align: center; }
-    @media(max-width:600px) {
-      .stats { grid-template-columns: 1fr; }
+
+    .map-actions button {
+        flex: 1;
     }
-  </style>
+}
+</style>
 </head>
+
 <body>
-  <header>
+
+<header>
     <h2>KILTA</h2>
     <button id="logoutButton">Logout</button>
-  </header>
+</header>
 
-  <main>
+<main>
+
     <div class="welcome">
-      <h1>Dashboard</h1>
-      <p id="adminEmail">Checking admin account...</p>
+        <h1>Dashboard</h1>
+        <p id="adminEmail">Checking admin account...</p>
     </div>
 
     <section class="stats">
-      <div class="stat">
-        <p>Total Orders</p>
-        <h2>0</h2>
-      </div>
-      <div class="stat">
-        <p>Pending Orders</p>
-        <h2>0</h2>
-      </div>
-      <div class="stat">
-        <p>Today's Revenue</p>
-        <h2>₹0</h2>
-      </div>
+        <div class="stat">
+            <p>Total Orders</p>
+            <h2>0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Pending Orders</p>
+            <h2>0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Today's Revenue</p>
+            <h2>₹0</h2>
+        </div>
+    </section>
+
+    <section class="panel delivery-manager">
+
+        <h2>Delivery Area Manager</h2>
+
+        <p class="map-description">
+            Draw and manage KILTA's serviceable delivery area.
+        </p>
+
+        <div class="map-actions">
+            <button type="button" id="drawAreaButton">
+                Draw Delivery Area
+            </button>
+
+            <button type="button" id="clearAreaButton">
+                Clear Drawing
+            </button>
+
+            <button type="button" id="saveAreaButton">
+                Save Delivery Boundary
+            </button>
+        </div>
+
+        <div id="kiltaDeliveryMap"></div>
+
+        <p id="mapMessage">
+            Loading delivery area...
+        </p>
+
     </section>
 
     <section class="panel">
-      <h3>Recent Orders</h3>
-      <div class="empty">No orders yet.</div>
+        <h3>Recent Orders</h3>
+        <div class="empty">No orders yet.</div>
     </section>
-  </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js"></script>
-  <script>
-    async function protectDashboard() {
-      const { data, error } = await window.kiltaSupabase.auth.getSession();
+</main>
 
-      if (error || !data.session) {
-        window.location.replace("admin.html");
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+<script>
+
+const ADMIN_EMAIL = "rjakshhay@gmail.com";
+const client = window.kiltaSupabase;
+
+const mapMessage = document.getElementById("mapMessage");
+const saveAreaButton = document.getElementById("saveAreaButton");
+
+let adminVerified = false;
+
+/* MAP INITIALIZATION */
+
+const map = L.map("kiltaDeliveryMap").setView(
+    [31.1167, 77.3500],
+    13
+);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const drawnItems = new L.FeatureGroup();
+map.addLayer(drawnItems);
+
+const drawOptions = {
+    position: "topright",
+
+    draw: {
+        polygon: {
+            allowIntersection: false,
+            showArea: true,
+            shapeOptions: {
+                color: "#17452D",
+                fillColor: "#3B8B59",
+                fillOpacity: 0.25
+            }
+        },
+
+        polyline: false,
+        rectangle: false,
+        circle: false,
+        circlemarker: false,
+        marker: false
+    },
+
+    edit: {
+        featureGroup: drawnItems,
+        remove: true
+    }
+};
+
+map.addControl(new L.Control.Draw(drawOptions));
+
+/* DRAW BOUNDARY */
+
+document.getElementById("drawAreaButton")
+.addEventListener("click", () => {
+
+    if (!adminVerified) return;
+
+    new L.Draw.Polygon(
+        map,
+        drawOptions.draw.polygon
+    ).enable();
+
+    mapMessage.textContent =
+        "Click map points to draw boundary. Double-click to finish.";
+});
+
+map.on(L.Draw.Event.CREATED, event => {
+
+    drawnItems.clearLayers();
+    drawnItems.addLayer(event.layer);
+
+    mapMessage.textContent =
+        "Boundary drawn. Click Save Delivery Boundary.";
+});
+
+/* CLEAR BOUNDARY */
+
+document.getElementById("clearAreaButton")
+.addEventListener("click", () => {
+
+    if (!adminVerified) return;
+
+    drawnItems.clearLayers();
+
+    mapMessage.textContent =
+        "Drawing cleared. Draw a new boundary.";
+});
+
+/* LOAD SAVED BOUNDARY */
+
+async function loadSavedBoundary() {
+
+    const { data, error } = await client
+        .from("kilta_service_areas")
+        .select("boundary")
+        .eq("area_name", "KILTA Delivery Zone")
+        .eq("is_active", true)
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+
+        mapMessage.textContent =
+            "Unable to load boundary: " + error.message;
+
         return;
-      }
-
-      document.getElementById("adminEmail").textContent =
-        "Logged in as: " + data.session.user.email;
     }
 
-    document.getElementById("logoutButton").addEventListener("click", async () => {
-      await window.kiltaSupabase.auth.signOut();
-      window.location.replace("admin.html");
+    if (!data) {
+        mapMessage.textContent =
+            "No saved boundary. Draw your delivery area.";
+
+        return;
+    }
+
+    drawnItems.clearLayers();
+
+    const savedLayer = L.geoJSON(data.boundary, {
+        style: {
+            color: "#17452D",
+            fillColor: "#3B8B59",
+            fillOpacity: 0.25,
+            weight: 3
+        }
     });
 
-    protectDashboard();
-  </script>
+    savedLayer.eachLayer(layer => {
+        drawnItems.addLayer(layer);
+    });
+
+    if (drawnItems.getLayers().length) {
+        map.fitBounds(drawnItems.getBounds());
+    }
+
+    mapMessage.textContent =
+        "Saved KILTA delivery boundary loaded successfully.";
+}
+
+/* SAVE BOUNDARY */
+
+saveAreaButton.addEventListener("click", async () => {
+
+    if (!adminVerified) {
+        mapMessage.textContent = "Admin verification required.";
+        return;
+    }
+
+    const layers = drawnItems.getLayers();
+
+    if (layers.length === 0) {
+        mapMessage.textContent =
+            "Please draw a delivery boundary first.";
+        return;
+    }
+
+    const boundary = layers[0].toGeoJSON().geometry;
+
+    saveAreaButton.disabled = true;
+    saveAreaButton.textContent = "Saving...";
+
+    try {
+
+        const { data: existingArea, error: fetchError } =
+            await client
+                .from("kilta_service_areas")
+                .select("id")
+                .eq("area_name", "KILTA Delivery Zone")
+                .limit(1)
+                .maybeSingle();
+
+        if (fetchError) throw fetchError;
+
+        let result;
+
+        if (existingArea) {
+
+            result = await client
+                .from("kilta_service_areas")
+                .update({
+                    boundary: boundary,
+                    is_active: true
+                })
+                .eq("id", existingArea.id);
+
+        } else {
+
+            result = await client
+                .from("kilta_service_areas")
+                .insert([{
+                    area_name: "KILTA Delivery Zone",
+                    boundary: boundary,
+                    is_active: true
+                }]);
+
+        }
+
+        if (result.error) throw result.error;
+
+        mapMessage.textContent =
+            "Delivery boundary saved successfully!";
+
+    } catch (error) {
+
+        console.error("Save boundary error:", error);
+
+        mapMessage.textContent =
+            "Save failed: " + error.message;
+
+    } finally {
+
+        saveAreaButton.disabled = false;
+        saveAreaButton.textContent = "Save Delivery Boundary";
+
+    }
+});
+
+/* ADMIN AUTHENTICATION */
+
+async function protectDashboard() {
+
+    const { data, error } = await client.auth.getSession();
+
+    if (error || !data.session) {
+        window.location.replace("admin.html");
+        return;
+    }
+
+    const user = data.session.user;
+
+    if (user.email !== ADMIN_EMAIL) {
+
+        await client.auth.signOut();
+
+        window.location.replace("admin.html");
+        return;
+    }
+
+    adminVerified = true;
+
+    document.getElementById("adminEmail").textContent =
+        "Logged in as: " + user.email;
+
+    await loadSavedBoundary();
+}
+
+/* LOGOUT */
+
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+
+    await client.auth.signOut();
+
+    window.location.replace("admin.html");
+
+});
+
+/* START */
+
+protectDashboard();
+
+</script>
+
 </body>
 </html>

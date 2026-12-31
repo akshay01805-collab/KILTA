@@ -8,93 +8,258 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f5f5;
-      color: #111;
-    }
+body {
+    font-family: Arial, sans-serif;
+    background: #F3F7F3;
+    color: #17251B;
+}
 
+/* NAVBAR */
+header {
+    background: #0B1B12;
+    color: white;
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+header h2 {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+#logoutButton {
+    background: white;
+    color: #17452D;
+}
+
+#logoutButton:hover {
+    background: #DDECE1;
+}
+
+/* MAIN CONTENT */
+main {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 22px;
+}
+
+/* PANELS */
+.panel {
+    background: #FFFFFF;
+    border: 1px solid #DFE8E0;
+    border-radius: 17px;
+    padding: 30px;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 20px rgba(11,27,18,0.04);
+}
+
+.panel h1 {
+    font-size: 32px;
+    font-weight: 900;
+    color: #17452D;
+}
+
+.panel h2 {
+    font-size: 23px;
+    color: #17452D;
+    margin-bottom: 20px;
+    font-weight: 850;
+}
+
+.detail {
+    margin: 15px 0;
+    color: #718078;
+    font-size: 15px;
+}
+
+/* PROFILE FORM */
+input,
+textarea {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 12px 0;
+    border: 1px solid #DCE5DD;
+    border-radius: 10px;
+    background: #FAFCFA;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: 0.2s;
+}
+
+input:focus,
+textarea:focus {
+    border-color: #17452D;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(23,69,45,0.08);
+}
+
+textarea {
+    resize: vertical;
+}
+
+.save-btn {
+    background: #17452D;
+    color: white;
+    margin-top: 12px;
+    padding: 14px 25px;
+}
+
+.save-btn:hover {
+    background: #0B1B12;
+    transform: translateY(-1px);
+}
+
+#message {
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* ORDER HISTORY */
+.order {
+    border-top: 1px solid #E8EEE9;
+    padding: 18px 0;
+}
+
+/* BACK TO KILTA */
+.home-btn {
+    display: block;
+    background: #17452D;
+    color: white;
+    padding: 15px 25px;
+    margin: 10px 0 35px;
+}
+
+.home-btn:hover {
+    background: #0B1B12;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 600px) {
     header {
-      background: #111;
-      color: white;
-      padding: 20px 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+        padding: 17px 20px;
     }
 
-    header h2 { letter-spacing: 3px; }
-
-    button {
-      padding: 11px 18px;
-      border: 0;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
+    header h2 {
+        font-size: 25px;
     }
 
     main {
-      max-width: 900px;
-      margin: 35px auto;
-      padding: 0 18px;
+        margin: 22px auto;
+        padding: 0 14px;
     }
 
     .panel {
-      background: white;
-      border: 1px solid #e5e5e5;
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 20px;
+        padding: 21px;
+        border-radius: 14px;
     }
 
-    .panel h2 { margin-bottom: 18px; }
-
-    .detail {
-      margin: 13px 0;
-      color: #555;
+    .panel h1 {
+        font-size: 27px;
     }
 
-    .detail strong { color: #111; }
-
-    input, textarea {
-      width: 100%;
-      padding: 13px;
-      margin: 8px 0;
-      border: 1px solid #ddd;
-      border-radius: 7px;
-      font: inherit;
+    .panel h2 {
+        font-size: 20px;
     }
 
-    .save-btn {
-      background: #111;
-      color: white;
-      margin-top: 8px;
-    }
-
+    .save-btn,
     .home-btn {
-      background: white;
-      color: #111;
+        width: 100%;
+    }
+}
+
+/* CUSTOMER LOCATION PICKER */
+
+.location-panel {
+    border: 1px solid #DFE8E0;
+}
+
+.location-description {
+    color: #718078;
+    line-height: 1.6;
+    margin: 10px 0 20px;
+}
+
+#useCurrentLocation {
+    background: #17452D;
+    color: white;
+    padding: 14px 20px;
+    font-size: 15px;
+}
+
+#useCurrentLocation:hover {
+    background: #0B1B12;
+}
+
+.location-or {
+    text-align: center;
+    color: #718078;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 22px 0;
+}
+
+#customerLocationMap {
+    width: 100%;
+    height: 350px;
+    border-radius: 13px;
+    border: 1px solid #DFE8E0;
+    z-index: 1;
+}
+
+#locationMessage {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #718078;
+    line-height: 1.5;
+}
+
+#selectedCoordinates {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #17452D;
+    font-weight: 700;
+}
+
+@media(max-width:600px) {
+    #customerLocationMap {
+        height: 300px;
     }
 
-    #message {
-      margin-top: 12px;
-      font-size: 14px;
+    #useCurrentLocation {
+        width: 100%;
     }
+}
 
-    .order {
-      border-top: 1px solid #eee;
-      padding: 15px 0;
-    }
-
-    @media(max-width: 500px) {
-      header { padding: 16px; }
-      main { margin-top: 20px; }
-      .panel { padding: 18px; }
-    }
   </style>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 </head>
 
 <body>
@@ -113,6 +278,30 @@
     </p>
     <p id="customerEmail" class="detail">Loading...</p>
   </section>
+
+<section class="panel location-panel">
+
+    <h2>My Delivery Location</h2>
+
+    <p class="location-description">
+        Select your exact delivery location to check whether KILTA delivers in your area.
+    </p>
+
+    <button type="button" id="useCurrentLocation">
+        📍 Use My Current Location
+    </button>
+
+    <p class="location-or">OR SELECT LOCATION ON MAP</p>
+
+    <div id="customerLocationMap"></div>
+
+    <p id="locationMessage">
+        Use GPS or tap anywhere on the map to select your location.
+    </p>
+
+    <div id="selectedCoordinates"></div>
+
+</section>
 
   <section class="panel">
     <h2>My Profile</h2>
@@ -163,7 +352,9 @@
     }
 
     currentUser = data.user;
-
+initializeCustomerMap();
+await loadDeliveryBoundary();
+await restoreSavedCustomerLocation();
     document.getElementById("customerEmail").textContent =
       "Email: " + (currentUser.email || "");
 
@@ -228,6 +419,7 @@
     });
 
 
+
 async function loadOrders() {
     const ordersList = document.getElementById("ordersList");
 
@@ -241,7 +433,7 @@ async function loadOrders() {
 
     if (error) {
         console.error("Order history error:", error);
-        ordersList.textContent = "Unable to load orders. Please try again.";
+        ordersList.textContent = "Unable to load orders: " + error.message;
         return;
     }
 
@@ -254,13 +446,41 @@ async function loadOrders() {
 
     orders.forEach(order => {
         const card = document.createElement("div");
-        card.style.cssText = "background:#fff;padding:18px;margin:15px 0;border:1px solid #eee;border-radius:10px;";
+
+        card.style.cssText = `
+            background: #ffffff;
+            padding: 22px;
+            margin: 16px 0;
+            border: 1px solid #DFE8E0;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(11,27,18,0.04);
+        `;
 
         const title = document.createElement("h3");
         title.textContent = order.restaurant_name || "KILTA Order";
+        title.style.cssText = "color:#17452D;font-size:19px;margin-bottom:10px;";
 
         const status = document.createElement("p");
         status.textContent = "Status: " + order.status.replaceAll("_", " ").toUpperCase();
+       const statusColors = {
+    pending: "#E68A00",
+    accepted: "#2878C7",
+    preparing: "#8054B8",
+    out_for_delivery: "#159B72",
+    delivered: "#17452D",
+    rejected: "#D93636"
+};
+
+status.style.cssText = `
+    display: inline-block;
+    margin: 8px 0;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    background: ${statusColors[order.status] || "#718078"}18;
+    color: ${statusColors[order.status] || "#718078"};
+`;
 
         const items = document.createElement("p");
         items.textContent = "Items: " + (Array.isArray(order.items)
@@ -269,6 +489,7 @@ async function loadOrders() {
 
         const total = document.createElement("p");
         total.textContent = "Total: ₹" + Number(order.total_amount).toFixed(2);
+        total.style.cssText = "font-size:18px;font-weight:800;color:#17452D;margin:10px 0;";
 
         const payment = document.createElement("p");
         payment.textContent = "Payment: " + order.payment_method;
@@ -276,16 +497,270 @@ async function loadOrders() {
         const date = document.createElement("p");
         date.textContent = "Date: " + new Date(order.created_at).toLocaleString("en-IN");
 
+        [items, payment, date].forEach(element => {
+            element.style.cssText = "margin:7px 0;color:#526057;font-size:14px;";
+        });
+
         card.append(title, status, items, total, payment, date);
         ordersList.appendChild(card);
     });
 }
+
+   
 
   document.getElementById("logoutButton")
     .addEventListener("click", async () => {
       await client.auth.signOut();
       window.location.replace("customer-login.html");
     });
+
+/* KILTA CUSTOMER LOCATION SYSTEM */
+
+let customerMap;
+let customerMarker;
+let savedDeliveryBoundary = null;
+
+const locationMessage = document.getElementById("locationMessage");
+const selectedCoordinates = document.getElementById("selectedCoordinates");
+
+function initializeCustomerMap() {
+
+    customerMap = L.map("customerLocationMap").setView(
+        [31.1167, 77.3500],
+        13
+    );
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(customerMap);
+
+    customerMap.on("click", function(event) {
+        verifyCustomerLocation(
+            event.latlng.lat,
+            event.latlng.lng
+        );
+    });
+}
+
+async function loadDeliveryBoundary() {
+
+    const { data, error } = await client
+        .from("kilta_service_areas")
+        .select("boundary")
+        .eq("area_name", "KILTA Delivery Zone")
+        .eq("is_active", true)
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        locationMessage.textContent =
+            "Unable to check delivery area: " + error.message;
+        return;
+    }
+
+    if (!data) {
+        locationMessage.textContent =
+            "KILTA delivery area is not configured yet.";
+        return;
+    }
+
+    savedDeliveryBoundary = data.boundary;
+
+    const boundaryLayer = L.geoJSON(savedDeliveryBoundary, {
+        style: {
+            color: "#17452D",
+            fillColor: "#3B8B59",
+            fillOpacity: 0.15,
+            weight: 3
+        }
+    }).addTo(customerMap);
+
+    customerMap.fitBounds(boundaryLayer.getBounds());
+}
+
+function isInsideBoundary(lat, lng, geometry) {
+
+    if (!geometry || geometry.type !== "Polygon") {
+        return false;
+    }
+
+    const ring = geometry.coordinates[0];
+
+    let inside = false;
+
+    for (
+        let i = 0, j = ring.length - 1;
+        i < ring.length;
+        j = i++
+    ) {
+        const xi = ring[i][0];
+        const yi = ring[i][1];
+        const xj = ring[j][0];
+        const yj = ring[j][1];
+
+        const intersects =
+            ((yi > lat) !== (yj > lat)) &&
+            (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi);
+
+        if (intersects) inside = !inside;
+    }
+
+    return inside;
+}
+
+async function verifyCustomerLocation(lat, lng) {
+
+    if (!savedDeliveryBoundary) {
+        locationMessage.textContent =
+            "Delivery boundary is not available. Please try again.";
+        return;
+    }
+
+    if (!customerMarker) {
+        customerMarker = L.marker([lat, lng], {
+            draggable: true
+        }).addTo(customerMap);
+
+        customerMarker.on("dragend", function() {
+            const position = customerMarker.getLatLng();
+
+            verifyCustomerLocation(
+                position.lat,
+                position.lng
+            );
+        });
+
+    } else {
+        customerMarker.setLatLng([lat, lng]);
+    }
+
+    selectedCoordinates.textContent =
+        "Selected: " + lat.toFixed(6) + ", " + lng.toFixed(6);
+
+    const available = isInsideBoundary(
+        lat,
+        lng,
+        savedDeliveryBoundary
+    );
+
+    if (!available) {
+        locationMessage.textContent =
+            "Sorry! KILTA is currently not delivering at this location.";
+
+        locationMessage.style.color = "#D93636";
+        return;
+    }
+
+    locationMessage.textContent =
+        "Great! KILTA delivers at your selected location.";
+
+    locationMessage.style.color = "#17452D";
+
+    const { error } = await client
+        .from("customer_profiles")
+        .update({
+            delivery_latitude: lat,
+            delivery_longitude: lng,
+            location_verified: true
+        })
+        .eq("id", currentUser.id);
+
+    if (error) {
+        console.error("Location save error:", error);
+
+        locationMessage.textContent =
+            "Location verified, but could not save: " + error.message;
+    }
+}
+async function restoreSavedCustomerLocation() {
+    const { data, error } = await client
+        .from("customer_profiles")
+        .select("delivery_latitude, delivery_longitude, location_verified")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Saved location load error:", error);
+        return;
+    }
+
+    if (
+        data &&
+        data.delivery_latitude !== null &&
+        data.delivery_longitude !== null
+    ) {
+        const lat = data.delivery_latitude;
+        const lng = data.delivery_longitude;
+
+        if (!customerMarker) {
+            customerMarker = L.marker([lat, lng], {
+                draggable: true
+            }).addTo(customerMap);
+
+            customerMarker.on("dragend", function () {
+                const position = customerMarker.getLatLng();
+                verifyCustomerLocation(position.lat, position.lng);
+            });
+        } else {
+            customerMarker.setLatLng([lat, lng]);
+        }
+
+        customerMap.setView([lat, lng], 16);
+
+        selectedCoordinates.textContent =
+            "Selected: " + lat.toFixed(6) + ", " + lng.toFixed(6);
+
+        if (data.location_verified) {
+            locationMessage.textContent =
+                "Great! KILTA delivers at your selected location.";
+            locationMessage.style.color = "#17452D";
+        } else {
+            locationMessage.textContent =
+                "KILTA is currently not delivering at this location.";
+            locationMessage.style.color = "#D93636";
+        }
+    }
+}
+document.getElementById("useCurrentLocation")
+.addEventListener("click", function() {
+
+    if (!navigator.geolocation) {
+        locationMessage.textContent =
+            "GPS is not supported by this browser.";
+        return;
+    }
+
+    locationMessage.textContent = "Detecting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        position => {
+            verifyCustomerLocation(
+                position.coords.latitude,
+                position.coords.longitude
+            );
+
+            customerMap.setView([
+                position.coords.latitude,
+                position.coords.longitude
+            ], 16);
+        },
+
+        error => {
+            locationMessage.textContent =
+                "Unable to detect location. Please select it manually on the map.";
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000
+        }
+    );
+});
+
+initializeCustomerMap();
+loadDeliveryBoundary();
 
   protectDashboard();
 </script>

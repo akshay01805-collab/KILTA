@@ -7,74 +7,321 @@
     <title>KILTA | Checkout</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        .checkout-container {
-            max-width: 750px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-        .checkout-card {
-            background: white;
-            padding: 22px;
-            border: 1px solid #eee;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-        .checkout-card h2 { margin-top: 0; }
-        .checkout-card input {
-            width: 100%;
-            padding: 13px;
-            margin: 8px 0 14px;
-            border: 1px solid #ddd;
-            border-radius: 7px;
-            box-sizing: border-box;
-        }
-        .checkout-item, .bill-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px solid #eee;
-        }
-        .bill-total {
-            font-size: 20px;
-            font-weight: bold;
-            border-top: 2px solid #222;
-            margin-top: 10px;
-            padding-top: 15px;
-        }
-        .tip-options {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 9px;
-        }
-        .tip-options button {
-            padding: 10px 17px;
-            border: 1px solid #ccc;
-            background: white;
-            border-radius: 7px;
-            cursor: pointer;
-        }
-        .tip-options button.active {
-            background: black;
-            color: white;
-        }
-        .place-order-btn {
-            width: 100%;
-            padding: 16px;
-            background: black;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 17px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 15px;
-            color: black;
-            text-decoration: none;
-        }
+        
+/* KILTA PREMIUM CHECKOUT DESIGN */
+
+.checkout-container {
+    max-width: 850px !important;
+    margin: 45px auto !important;
+    padding: 25px !important;
+}
+
+.checkout-container h1 {
+    font-size: 36px;
+    font-weight: 900;
+    color: #101410;
+    margin-bottom: 5px;
+}
+
+.checkout-container > p {
+    color: #718078;
+    margin-bottom: 25px;
+}
+
+.back-link {
+    color: #17452D !important;
+    font-weight: 700;
+}
+
+.checkout-card {
+    background: #ffffff !important;
+    padding: 28px !important;
+    border: 1px solid #DFE8E0 !important;
+    border-radius: 16px !important;
+    margin-bottom: 22px !important;
+    box-shadow: 0 5px 20px rgba(11, 27, 18, 0.04);
+}
+
+.checkout-card h2 {
+    color: #17452D;
+    font-size: 22px;
+    font-weight: 850;
+    margin-bottom: 18px;
+}
+
+.checkout-card label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #26352B;
+}
+
+.checkout-card input {
+    width: 100%;
+    padding: 15px !important;
+    border: 1px solid #DCE5DD !important;
+    border-radius: 10px !important;
+    background: #FAFCFA;
+    font-size: 15px;
+    outline: none;
+}
+
+.checkout-card input:focus {
+    border-color: #17452D !important;
+    background: #ffffff;
+}
+
+.checkout-item,
+.bill-row {
+    padding: 15px 0 !important;
+    border-bottom: 1px solid #EDF1ED !important;
+}
+
+.bill-total {
+    border-top: 2px solid #17452D !important;
+    font-size: 21px !important;
+    color: #17452D;
+}
+
+.tip-options button {
+    padding: 12px 20px !important;
+    border: 1px solid #DCE5DD !important;
+    border-radius: 10px !important;
+    font-weight: 700;
+    color: #17452D;
+}
+
+.tip-options button.active {
+    background: #17452D !important;
+    color: #ffffff !important;
+    border-color: #17452D !important;
+}
+
+.place-order-btn {
+    display: block;
+    width: 100%;
+    padding: 19px !important;
+    background: #17452D !important;
+    border-radius: 12px !important;
+    font-size: 19px !important;
+    font-weight: 850 !important;
+    transition: 0.2s ease;
+}
+
+.place-order-btn:hover {
+    background: #0B1B12 !important;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+    .checkout-container {
+        margin: 15px auto !important;
+        padding: 15px !important;
+    }
+
+    .checkout-container h1 {
+        font-size: 29px;
+    }
+
+    .checkout-card {
+        padding: 20px !important;
+    }
+}
+
+/* KILTA - ORDER SUMMARY & BILL UPGRADE */
+
+/* ORDER ITEMS */
+#checkoutItems {
+    margin-top: 10px;
+}
+
+.checkout-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 4px !important;
+    font-size: 15px;
+    color: #26352B;
+}
+
+.checkout-item strong {
+    color: #17452D;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+/* RIDER TIP SECTION */
+.checkout-card:nth-of-type(3) p {
+    color: #718078;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.tip-options {
+    gap: 12px !important;
+}
+
+.tip-options button {
+    min-width: 75px;
+    padding: 13px 18px !important;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.tip-options button:hover {
+    border-color: #17452D !important;
+    transform: translateY(-2px);
+}
+
+#customTip {
+    margin-top: 18px;
+}
+
+/* BILL SUMMARY */
+.checkout-card:has(#grandTotal) {
+    background: #F9FCF9 !important;
+}
+
+.bill-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    color: #526057;
+}
+
+.bill-row strong {
+    color: #17251B;
+    font-size: 15px;
+}
+
+.bill-total {
+    margin-top: 15px !important;
+    padding-top: 20px !important;
+    font-size: 18px !important;
+    color: #17452D !important;
+}
+
+.bill-total strong {
+    font-size: 24px !important;
+    color: #17452D !important;
+}
+
+/* PAYMENT METHOD */
+.checkout-card:has(.place-order-btn) {
+    border-color: #DFE8E0;
+}
+
+@media (max-width: 600px) {
+    .tip-options {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tip-options button {
+        min-width: 0;
+        padding: 12px 8px !important;
+    }
+
+    .bill-total strong {
+        font-size: 21px !important;
+    }
+}
+
+/* KILTA ORDER SUCCESS MODAL */
+
+.success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 20, 12, 0.75);
+    backdrop-filter: blur(6px);
+    z-index: 99999;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.success-modal {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 38px 28px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: successPop 0.35s ease;
+}
+
+.success-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 22px;
+    background: #E5F3E9;
+    color: #17452D;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    font-weight: 900;
+}
+
+.success-modal h2 {
+    font-size: 27px;
+    color: #17452D;
+    margin-bottom: 12px;
+}
+
+.success-message {
+    font-size: 16px;
+    font-weight: 700;
+    color: #26352B;
+}
+
+.success-submessage {
+    color: #718078;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 12px 0 25px;
+}
+
+#successContinueButton {
+    width: 100%;
+    padding: 16px;
+    background: #17452D;
+    color: white;
+    border: none;
+    border-radius: 11px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#successContinueButton:hover {
+    background: #0B1B12;
+}
+
+.success-brand {
+    margin-top: 22px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #17452D;
+}
+
+@keyframes successPop {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
     </style>
 </head>
 <body>
@@ -319,15 +566,36 @@ payment_method: "COD",
         return;
     }
 
-    sessionStorage.removeItem("kiltaCart");
-    sessionStorage.removeItem("kiltaRestaurant");
+   sessionStorage.removeItem("kiltaCart");
+sessionStorage.removeItem("kiltaRestaurant");
 
-    alert("Congratulations! Your KILTA order has been placed successfully!");
+document.getElementById("orderSuccessModal").style.display = "flex";
 
-    window.location.href = "customer-dashboard.html";
 });
-
 </script>
 
+<div id="orderSuccessModal" class="success-overlay">
+    <div class="success-modal">
+
+        <div class="success-icon">✓</div>
+
+        <h2>Order Confirmed!</h2>
+
+        <p class="success-message">
+            Your order has been placed successfully.
+        </p>
+
+        <p class="success-submessage">
+            Thank you for choosing KILTA.
+            Your food journey starts here!
+        </p>
+
+        <button id="successContinueButton" onclick="window.location.href='customer-dashboard.html'">
+    Continue To Dashboard →
+</button>
+        <div class="success-brand">KILTA</div>
+
+    </div>
+</div>
 </body>
 </html>
