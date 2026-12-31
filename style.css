@@ -23,53 +23,115 @@ body {
    NAVIGATION BAR
 ========================= */
 
+
+/* KILTA — PREMIUM NAVBAR */
+
 .navbar {
     width: 100%;
-    min-height: 82px;
-    padding: 18px 7%;
+    min-height: 84px;
+    padding: 16px 7%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #eeeeee;
-    background: #ffffff;
+    gap: 24px;
+    border-bottom: 1px solid #E5EBE6;
+    background: #FFFFFF;
 }
 
+/* Existing KILTA wordmark preserved */
 .logo {
     font-size: 36px;
     font-weight: 900;
     letter-spacing: -2px;
     color: #111111;
     text-decoration: none;
+    line-height: 1;
+    flex-shrink: 0;
 }
 
 .logo span {
     color: #888888;
 }
 
+/* Location */
 .location {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    margin-left: auto;
 }
 
 .location small {
     font-size: 10px;
-    letter-spacing: 2px;
-    color: #777777;
+    letter-spacing: 1.6px;
+    font-weight: 700;
+    color: #718078;
+    text-transform: uppercase;
 }
 
 .location strong {
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 750;
+    color: #17452D;
+    line-height: 1.4;
 }
 
+/* Login Button */
 .login-btn {
-    padding: 12px 25px;
-    background: #111111;
-    color: #ffffff;
-    border: none;
-    border-radius: 5px;
-    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 23px;
+    border: 1px solid #17452D;
+    border-radius: 9px;
+    background: #17452D;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 750;
+    text-decoration: none;
     cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.login-btn:hover {
+    background: #0B1B12;
+    border-color: #0B1B12;
+    transform: translateY(-2px);
+}
+
+/* Mobile Navbar */
+@media (max-width: 600px) {
+    .navbar {
+        min-height: 72px;
+        padding: 13px 5%;
+        gap: 12px;
+    }
+
+    .logo {
+        font-size: 30px;
+    }
+
+    .location {
+        gap: 3px;
+    }
+
+    .location small {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .location strong {
+        font-size: 12px;
+    }
+
+    .login-btn {
+        min-height: 39px;
+        padding: 0 14px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
 }
 
 /* =========================
@@ -805,4 +867,471 @@ body {
 
 .partner-links a:hover {
     text-decoration: underline;
+}
+
+/* =========================================
+   KILTA PREMIUM THEME — VERSION 2
+   Dark Green + Black + White
+========================================= */
+
+:root {
+    --kilta-green: #17452D;
+    --kilta-dark: #0B1B12;
+    --kilta-black: #101410;
+    --kilta-light: #F3F7F3;
+    --kilta-white: #FFFFFF;
+    --kilta-muted: #718078;
+    --kilta-border: #DFE8E0;
+    --kilta-accent: #3B8B59;
+}
+
+/* GLOBAL */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--kilta-light);
+    color: var(--kilta-black);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+a {
+    transition: 0.25s ease;
+}
+
+button {
+    transition: 0.25s ease;
+}
+
+/* NAVIGATION */
+.navbar {
+    min-height: 78px;
+    padding: 16px 7%;
+    background: var(--kilta-white);
+    border-bottom: 1px solid var(--kilta-border);
+}
+
+.logo {
+    color: var(--kilta-dark);
+    font-size: 37px;
+    font-weight: 950;
+    letter-spacing: -2px;
+}
+
+.logo span {
+    color: var(--kilta-accent);
+}
+
+.location small {
+    color: var(--kilta-accent);
+    font-weight: 800;
+}
+
+.location strong {
+    color: var(--kilta-dark);
+}
+
+.login-btn {
+    background: var(--kilta-green);
+    color: white;
+    border-radius: 30px;
+    padding: 13px 27px;
+}
+
+.login-btn:hover {
+    background: var(--kilta-dark);
+}
+
+/* HERO SECTION */
+.hero {
+    padding: 85px 7%;
+    gap: 55px;
+    background:
+        radial-gradient(circle at 85% 15%, #DCECE0, transparent 32%),
+        linear-gradient(120deg, #F3F7F3, #FFFFFF);
+}
+
+.eyebrow {
+    color: var(--kilta-accent);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    color: var(--kilta-dark);
+    font-size: clamp(48px, 6vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -3.5px;
+    font-weight: 900;
+}
+
+.hero h3 {
+    color: var(--kilta-green);
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.hero-content > p {
+    color: var(--kilta-muted);
+    line-height: 1.8;
+}
+
+.hero-image img {
+    border-radius: 20px;
+    box-shadow: 0 22px 50px rgba(11, 27, 18, 0.13);
+}
+
+/* SEARCH */
+.search-box {
+    background: white;
+    border: 1px solid var(--kilta-border);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 8px 25px rgba(11, 27, 18, 0.05);
+}
+
+.search-box button {
+    background: var(--kilta-green);
+    border-radius: 9px;
+}
+
+.search-box button:hover {
+    background: var(--kilta-dark);
+}
+
+.delivery-note {
+    color: var(--kilta-accent);
+    font-weight: 650;
+}
+
+/* SECTIONS */
+.section {
+    padding: 65px 7%;
+}
+
+.section-heading > span {
+    color: var(--kilta-accent);
+    font-weight: 800;
+}
+
+.section-heading h2 {
+    color: var(--kilta-dark);
+    font-size: 32px;
+    font-weight: 850;
+    letter-spacing: -1px;
+}
+
+/* CATEGORIES */
+.category {
+    background: white;
+    border: 1px solid var(--kilta-border);
+    border-radius: 30px;
+    padding: 13px 21px;
+    color: var(--kilta-green);
+}
+
+.category:hover,
+.category.active {
+    background: var(--kilta-green);
+    color: white;
+    border-color: var(--kilta-green);
+}
+
+/* RESTAURANT CARDS */
+.restaurant-grid {
+    gap: 23px;
+}
+
+.restaurant-card {
+    background: white;
+    border: 1px solid var(--kilta-border);
+    border-radius: 17px;
+    overflow: hidden;
+    transition: 0.25s ease;
+}
+
+.restaurant-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(11, 27, 18, 0.10);
+}
+
+.restaurant-card img {
+    height: 215px;
+}
+
+.card-content {
+    padding: 20px;
+}
+
+.card-content small {
+    color: var(--kilta-accent);
+    font-weight: 800;
+}
+
+.card-content h3 {
+    color: var(--kilta-dark);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.card-content p {
+    color: var(--kilta-muted);
+}
+
+.card-footer {
+    border-top: 1px solid var(--kilta-border);
+}
+
+/* FOOTER */
+.footer {
+    background: var(--kilta-dark);
+    color: white;
+    padding: 50px 7%;
+}
+
+.footer .logo {
+    color: white;
+}
+
+.footer .logo span {
+    color: #72BD89;
+}
+
+.footer p {
+    color: #C3D0C6;
+}
+
+/* RESTAURANT MENU */
+.menu-page {
+    background: var(--kilta-light);
+}
+
+.back-button {
+    color: var(--kilta-green);
+}
+
+.restaurant-banner {
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.banner-overlay {
+    background: linear-gradient(
+        transparent,
+        rgba(7, 25, 14, 0.90)
+    );
+}
+
+.menu-heading h2 {
+    color: var(--kilta-dark);
+    font-weight: 850;
+}
+
+.menu-tab {
+    border-radius: 25px;
+    border-color: var(--kilta-border);
+    color: var(--kilta-green);
+}
+
+.menu-tab.active,
+.menu-tab:hover {
+    background: var(--kilta-green);
+    border-color: var(--kilta-green);
+}
+
+/* FOOD CARDS */
+.food-card {
+    background: white;
+    border: 1px solid var(--kilta-border);
+    border-radius: 15px;
+}
+
+.food-card:hover {
+    box-shadow: 0 12px 30px rgba(11, 27, 18, 0.09);
+}
+
+.food-details h3 {
+    color: var(--kilta-dark);
+    font-weight: 800;
+}
+
+.food-details p {
+    color: var(--kilta-muted);
+}
+
+.food-price {
+    color: var(--kilta-green);
+}
+
+.add-food-button {
+    color: var(--kilta-green);
+    border: 1px solid var(--kilta-green);
+    border-radius: 25px;
+}
+
+.add-food-button:hover {
+    background: var(--kilta-green);
+    color: white;
+}
+
+/* CART */
+.cart-bar {
+    background: var(--kilta-dark);
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(11, 27, 18, 0.25);
+}
+
+.cart-bar button {
+    border-radius: 25px;
+    color: var(--kilta-green);
+}
+
+.cart-box {
+    border-radius: 18px;
+}
+
+.continue-button {
+    background: var(--kilta-green);
+    border-radius: 10px;
+}
+
+.continue-button:hover {
+    background: var(--kilta-dark);
+}
+
+/* MOBILE IMPROVEMENTS */
+@media (max-width: 768px) {
+    .navbar {
+        padding: 14px 5%;
+    }
+
+    .logo {
+        font-size: 30px;
+    }
+
+    .hero {
+        padding: 48px 5%;
+    }
+
+    .hero h1 {
+        font-size: 48px;
+        letter-spacing: -2.5px;
+    }
+
+    .section {
+        padding: 43px 5%;
+    }
+
+    .section-heading h2 {
+        font-size: 26px;
+    }
+
+    .restaurant-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .restaurant-card {
+        border-radius: 15px;
+    }
+
+    .food-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-bar {
+        left: 4%;
+        width: 92%;
+        bottom: 12px;
+    }
+}
+
+/* KILTA — PROFESSIONAL TYPOGRAPHY & ALIGNMENT */
+
+.hero-content {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.hero-content h1 {
+    font-size: clamp(48px, 5.2vw, 72px);
+    line-height: 1.08;
+    letter-spacing: -2.8px;
+    font-weight: 850;
+    max-width: 570px;
+    margin: 22px 0 18px;
+}
+
+.hero-content .eyebrow {
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 2px;
+    font-weight: 800;
+    margin-bottom: 0;
+}
+
+.hero-content p {
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 460px;
+    margin: 0 0 24px;
+    color: #718078;
+}
+
+.search-box {
+    width: 100%;
+    max-width: 490px;
+    margin-top: 0;
+}
+
+.location {
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* Mobile typography */
+@media (max-width: 768px) {
+    .hero-content h1 {
+        font-size: clamp(38px, 9vw, 52px);
+        line-height: 1.12;
+        letter-spacing: -1.5px;
+        margin: 16px 0;
+    }
+
+    .hero-content p {
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+}
+
+/* KILTA — HERO TITLE & TAGLINE */
+
+.hero-content h1 {
+    font-size: clamp(30px, 4.4vw, 62px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -2px !important;
+    margin-bottom: 18px !important;
+}
+
+.hero-content h3 {
+    font-size: 42px !important;
+    font-weight: 800 !important;
+    line-height: 1.4 !important;
+    color: #17452D !important;
+    margin-top: 0 !important;
+    margin-bottom: 14px !important;
+}
+
+@media (max-width: 768px) {
+    .hero-content h1 {
+        font-size: 30px !important;
+    }
+
+    .hero-content h3 {
+        font-size: 36px !important;
+    }
 }
