@@ -388,35 +388,33 @@ await restoreSavedCustomerLocation();
   }
 
   document.getElementById("profileForm")
-    .addEventListener("submit", async (event) => {
-      event.preventDefault();
+   document.getElementById("profileForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-      const fullName =
-        document.getElementById("fullName").value.trim();
+    const fullName = document.getElementById("fullName").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
 
-      const phone =
-        document.getElementById("phone").value.trim();
+    const message = document.getElementById("message");
 
-      const address =
-        document.getElementById("address").value.trim();
+    const { error } = await client
+      .from("customer_profiles")
+      .upsert({
+        id: currentUser.id,
+        full_name: fullName,
+        phone: phone,
+        address: address
+      }, {
+        onConflict: "id"
+      });
 
-      const { error } = await client
-        .from("customer_profiles")
-        .update({
-          full_name: fullName,
-          phone: phone,
-          address: address
-        })
-        .eq("id", currentUser.id);
+    message.textContent = error
+      ? "Error: " + error.message
+      : "Profile saved successfully!";
 
-      const message = document.getElementById("message");
-
-      message.textContent = error
-        ? "Error: " + error.message
-        : "Profile saved successfully!";
-
-      message.style.color = error ? "red" : "green";
-    });
+    message.style.color = error ? "red" : "green";
+  });
 
 
 

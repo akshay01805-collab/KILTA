@@ -1,0 +1,24 @@
+{
+  "name": "kilta",
+  "version": "1.0.0",
+  "description": "",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akshay01805-collab/KILTA.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/akshay01805-collab/KILTA/issues"
+  },
+  "homepage": "https://github.com/akshay01805-collab/KILTA#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0"
+  }
+}
