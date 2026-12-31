@@ -467,6 +467,7 @@
     });
 
     updateBill();
+    let savedDeliveryLocation = null;
     async function loadCustomerDetails() {
     const db = window.kiltaSupabase;
 
@@ -476,21 +477,40 @@
 
     const { data: profile } = await db
         .from("customer_profiles")
-        .select("full_name, phone, address")
+        .select("full_name, phone, address, delivery_latitude, delivery_longitude, location_verified")
         .eq("id", user.id)
         .maybeSingle();
 
-    if (profile) {
-        document.getElementById("customerName").value = profile.full_name || "";
-        document.getElementById("customerPhone").value = profile.phone || "";
-        document.getElementById("customerAddress").value = profile.address || "";
+   if (profile) {
+    document.getElementById("customerName").value =
+        profile.full_name || "";
+
+    document.getElementById("customerPhone").value =
+        profile.phone || "";
+
+    document.getElementById("customerAddress").value =
+        profile.address || "";
+
+    if (
+        profile.location_verified &&
+        profile.delivery_latitude !== null &&
+        profile.delivery_longitude !== null
+    ) {
+        savedDeliveryLocation = {
+            latitude: profile.delivery_latitude,
+            longitude: profile.delivery_longitude,
+            verified: true
+        };
+    } else {
+        savedDeliveryLocation = null;
     }
 }
 
-loadCustomerDetails();
+const customerDetailsPromise = loadCustomerDetails();
 
 document.getElementById("placeOrderButton").addEventListener("click", async () => {
     const db = window.kiltaSupabase;
+    await customerDetailsPromise;
 
     const name = document.getElementById("customerName").value.trim();
     const phone = document.getElementById("customerPhone").value.trim();
@@ -535,21 +555,25 @@ console.log("Logged in User ID:", user?.id);
     const total = subtotal + delivery + fee + tip;
 
     const orderData = {
-        customer_id: user.id,
-        customer_name: name,
-        phone: phone,
-        address: address,
-        landmark: landmark,
-        restaurant_id: restaurant.id,
-        restaurant_name: restaurant.name,
-        items: cart,
-        total_amount: total,
-        delivery_charge: delivery,
-        platform_fee: fee,
-        rider_tip: tip,
-payment_method: "COD",
-        status: "pending"
-    };
+    customer_id: user.id,
+    customer_name: name,
+    phone: phone,
+    address: address,
+    landmark: landmark,
+
+    delivery_latitude: savedDeliveryLocation?.latitude ?? null,
+    delivery_longitude: savedDeliveryLocation?.longitude ?? null,
+
+    restaurant_id: restaurant.id,
+    restaurant_name: restaurant.name,
+    items: cart,
+    total_amount: total,
+    delivery_charge: delivery,
+    platform_fee: fee,
+    rider_tip: tip,
+    payment_method: "COD",
+    status: "pending"
+};
 
     button.disabled = true;
     button.textContent = "Placing Order...";
