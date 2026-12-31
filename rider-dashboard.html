@@ -330,7 +330,11 @@
 
       const card = document.createElement("article");
       card.className = "order-card";
-
+const customerLocationLink =
+    order.delivery_latitude !== null &&
+    order.delivery_longitude !== null
+        ? `https://www.google.com/maps?q=${order.delivery_latitude},${order.delivery_longitude}`
+        : null;
       card.innerHTML = `
         <div class="top">
           <div>
