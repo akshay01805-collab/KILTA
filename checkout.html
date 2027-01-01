@@ -128,9 +128,8 @@
     }
 }
 
-/* KILTA - ORDER SUMMARY & BILL UPGRADE */
+/* KILTA ORDER SUMMARY & BILL UPGRADE */
 
-/* ORDER ITEMS */
 #checkoutItems {
     margin-top: 10px;
 }
@@ -152,6 +151,7 @@
 }
 
 /* RIDER TIP SECTION */
+
 .checkout-card:nth-of-type(3) p {
     color: #718078;
     line-height: 1.6;
@@ -179,6 +179,7 @@
 }
 
 /* BILL SUMMARY */
+
 .checkout-card:has(#grandTotal) {
     background: #F9FCF9 !important;
 }
@@ -208,7 +209,6 @@
     color: #17452D !important;
 }
 
-/* PAYMENT METHOD */
 .checkout-card:has(.place-order-btn) {
     border-color: #DFE8E0;
 }
@@ -325,6 +325,7 @@
     </style>
 </head>
 <body>
+
 <style>
     .checkout-container {
         display: none;
@@ -334,6 +335,7 @@
         display: block;
     }
 </style>
+
 <div class="checkout-container">
 
     <a href="index.html" class="back-link">← Back To KILTA</a>
@@ -411,7 +413,24 @@
         <p>Cash On Delivery (COD)</p>
     </div>
 
-    <button class="place-order-btn" id="placeOrderButton">
+    <!-- TEMPORARY ORDER CLOSURE NOTICE -->
+    <div id="kiltaClosedNotice" role="status" style="
+        display:none;
+        background:#FFF4E5;
+        border:1px solid #F1D5A8;
+        color:#80551B;
+        padding:18px;
+        border-radius:12px;
+        margin-bottom:15px;
+        text-align:center;
+        line-height:1.6;
+    ">
+        <strong>KILTA Is Taking A Short Break!</strong>
+        <p style="margin-top:6px;">Orders Are Temporarily Closed Today Because Delivery Partners Are Unavailable.</p>
+        <p style="margin-top:6px;">We'll Be Back Tomorrow. Thank You For Your Patience!</p>
+    </div>
+
+    <button class="place-order-btn" id="placeOrderButton" type="button">
         Place Order
     </button>
 
@@ -419,26 +438,31 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+
 <script>
     (async function checkCustomerLogin() {
-    const db = window.kiltaSupabase;
+        const db = window.kiltaSupabase;
 
-    const { data: { user }, error } = await db.auth.getUser();
+        const { data: { user }, error } = await db.auth.getUser();
 
-    if (error || !user) {
-    window.location.replace(
-        "customer-login.html?redirect=checkout.html"
-    );
-    return;
-}
+        if (error || !user) {
+            window.location.replace(
+                "customer-login.html?redirect=checkout.html"
+            );
+            return;
+        }
 
-document.body.classList.add("customer-authenticated");
-})();
+        document.body.classList.add("customer-authenticated");
+    })();
+
     const cart = JSON.parse(sessionStorage.getItem("kiltaCart") || "[]");
     const restaurant = JSON.parse(sessionStorage.getItem("kiltaRestaurant") || "null");
 
     const checkoutItems = document.getElementById("checkoutItems");
-    const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+    const subtotal = cart.reduce(
+        (sum, item) => sum + Number(item.price) * Number(item.quantity),
+        0
+    );
 
     let selectedTip = 0;
 
@@ -453,10 +477,15 @@ document.body.classList.add("customer-authenticated");
     cart.forEach(item => {
         const row = document.createElement("div");
         row.className = "checkout-item";
+
         const name = document.createElement("span");
         name.textContent = `${item.name} × ${item.quantity}`;
+
         const price = document.createElement("strong");
-        price.textContent = "₹" + (Number(item.price) * Number(item.quantity));
+        price.textContent = "₹" + (
+            Number(item.price) * Number(item.quantity)
+        );
+
         row.append(name, price);
         checkoutItems.appendChild(row);
     });
@@ -472,165 +501,220 @@ document.body.classList.add("customer-authenticated");
         document.getElementById("riderTip").textContent = "₹" + tip;
         document.getElementById("grandTotal").textContent = "₹" + total;
     }
-function isKiltaOrderTimeOpen() {
-    const time = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23"
-    }).format(new Date());
 
-    return time >= "08:00" && time < "20:00";
-}
+    function isKiltaOrderTimeOpen() {
+        const time = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Kolkata",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+        }).format(new Date());
+
+        return time >= "08:00" && time < "20:00";
+    }
+
+    // TEMPORARY CLOSURE: KILTA orders are closed on 1 January 2027 (India time).
+    // Ordering automatically becomes available again from 2 January 2027.
+    function isKiltaClosedToday() {
+        const today = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).format(new Date());
+
+        return today === "2027-01-01";
+    }
+
+    function updateOrderingAvailability() {
+        const button = document.getElementById("placeOrderButton");
+        const notice = document.getElementById("kiltaClosedNotice");
+
+        if (!button || !notice) return;
+
+        const closed = isKiltaClosedToday();
+
+        button.disabled = closed;
+        button.textContent = closed ? "Orders Closed Today" : "Place Order";
+        button.style.opacity = closed ? "0.6" : "";
+        button.style.cursor = closed ? "not-allowed" : "";
+
+        notice.style.display = closed ? "block" : "none";
+    }
+
     document.querySelectorAll("[data-tip]").forEach(button => {
         button.addEventListener("click", () => {
             selectedTip = Number(button.dataset.tip);
             document.getElementById("customTip").value = "";
-            document.querySelectorAll("[data-tip]").forEach(btn => btn.classList.remove("active"));
+
+            document.querySelectorAll("[data-tip]").forEach(btn =>
+                btn.classList.remove("active")
+            );
+
             button.classList.add("active");
             updateBill();
         });
     });
 
     document.getElementById("customTip").addEventListener("input", () => {
-        document.querySelectorAll("[data-tip]").forEach(btn => btn.classList.remove("active"));
+        document.querySelectorAll("[data-tip]").forEach(btn =>
+            btn.classList.remove("active")
+        );
+
         updateBill();
     });
 
     updateBill();
+
     let savedDeliveryLocation = null;
+
     async function loadCustomerDetails() {
-    const db = window.kiltaSupabase;
+        const db = window.kiltaSupabase;
 
-    const { data: { user }, error } = await db.auth.getUser();
+        const { data: { user }, error } = await db.auth.getUser();
 
-    if (error || !user) return;
+        if (error || !user) return;
 
-    const { data: profile } = await db
-        .from("customer_profiles")
-        .select("full_name, phone, address, delivery_latitude, delivery_longitude, location_verified")
-        .eq("id", user.id)
-        .maybeSingle();
+        const { data: profile } = await db
+            .from("customer_profiles")
+            .select("full_name, phone, address, delivery_latitude, delivery_longitude, location_verified")
+            .eq("id", user.id)
+            .maybeSingle();
 
-   if (profile) {
-    document.getElementById("customerName").value =
-        profile.full_name || "";
+        if (profile) {
+            document.getElementById("customerName").value =
+                profile.full_name || "";
 
-    document.getElementById("customerPhone").value =
-        profile.phone || "";
+            document.getElementById("customerPhone").value =
+                profile.phone || "";
 
-    document.getElementById("customerAddress").value =
-        profile.address || "";
+            document.getElementById("customerAddress").value =
+                profile.address || "";
 
-    if (
-        profile.location_verified &&
-        profile.delivery_latitude !== null &&
-        profile.delivery_longitude !== null
-    ) {
-        savedDeliveryLocation = {
-            latitude: profile.delivery_latitude,
-            longitude: profile.delivery_longitude,
-            verified: true
+            if (
+                profile.location_verified &&
+                profile.delivery_latitude !== null &&
+                profile.delivery_longitude !== null
+            ) {
+                savedDeliveryLocation = {
+                    latitude: profile.delivery_latitude,
+                    longitude: profile.delivery_longitude,
+                    verified: true
+                };
+            } else {
+                savedDeliveryLocation = null;
+            }
+        }
+    }
+
+    const customerDetailsPromise = loadCustomerDetails();
+
+    // Set the checkout button and notice according to today's availability.
+    updateOrderingAvailability();
+
+    document.getElementById("placeOrderButton").addEventListener("click", async () => {
+
+        // Safety check: prevent order submission while KILTA is closed today.
+        if (isKiltaClosedToday()) {
+            alert("KILTA Orders Are Closed Today. We'll Be Back Tomorrow!");
+            updateOrderingAvailability();
+            return;
+        }
+
+        if (!isKiltaOrderTimeOpen()) {
+            alert("KILTA orders are available only between 8:00 AM and 8:00 PM. Please try again during order hours.");
+            return;
+        }
+
+        const db = window.kiltaSupabase;
+        await customerDetailsPromise;
+
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.trim();
+        const address = document.getElementById("customerAddress").value.trim();
+        const landmark = document.getElementById("customerLandmark").value.trim();
+
+        const button = document.getElementById("placeOrderButton");
+
+        if (!name || !phone || !address) {
+            alert("Please fill in your name, mobile number and delivery address.");
+            return;
+        }
+
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+            alert("Please enter a valid 10-digit mobile number.");
+            return;
+        }
+
+        if (!cart.length || !restaurant) {
+            alert("Your cart is empty.");
+            return;
+        }
+
+        const { data: { user }, error: authError } = await db.auth.getUser();
+
+        console.log("Logged in User ID:", user?.id);
+
+        if (authError || !user) {
+            alert("Please login before placing your order.");
+            window.location.href = "customer-login.html";
+            return;
+        }
+
+        const customTip = document.getElementById("customTip").value;
+        const tip = customTip !== "" ? Math.max(0, Number(customTip)) : selectedTip;
+
+        if (!Number.isFinite(tip) || tip > 10000) {
+            alert("Please enter a valid tip amount.");
+            return;
+        }
+
+        const fee = Math.round(subtotal * 0.09);
+        const delivery = 35;
+        const total = subtotal + delivery + fee + tip;
+
+        const orderData = {
+            customer_id: user.id,
+            customer_name: name,
+            phone: phone,
+            address: address,
+            landmark: landmark,
+
+            delivery_latitude: savedDeliveryLocation?.latitude ?? null,
+            delivery_longitude: savedDeliveryLocation?.longitude ?? null,
+
+            restaurant_id: restaurant.id,
+            restaurant_name: restaurant.name,
+            items: cart,
+            total_amount: total,
+            delivery_charge: delivery,
+            platform_fee: fee,
+            rider_tip: tip,
+            payment_method: "COD",
+            status: "pending"
         };
-    } else {
-        savedDeliveryLocation = null;
-    }
-}
-}
-const customerDetailsPromise = loadCustomerDetails();
 
-document.getElementById("placeOrderButton").addEventListener("click", async () => {
-   if (!isKiltaOrderTimeOpen()) {
-    alert("KILTA orders are available only between 8:00 AM and 8:00 PM. Please try again during order hours.");
-    return;
-}
-    const db = window.kiltaSupabase;
-    await customerDetailsPromise;
+        button.disabled = true;
+        button.textContent = "Placing Order...";
 
-    const name = document.getElementById("customerName").value.trim();
-    const phone = document.getElementById("customerPhone").value.trim();
-    const address = document.getElementById("customerAddress").value.trim();
-    const landmark = document.getElementById("customerLandmark").value.trim();
+        const { error } = await db
+            .from("orders")
+            .insert([orderData]);
 
-    const button = document.getElementById("placeOrderButton");
+        button.disabled = false;
+        button.textContent = "Place Order";
 
-    if (!name || !phone || !address) {
-        alert("Please fill in your name, mobile number and delivery address.");
-        return;
-    }
+        if (error) {
+            console.error("Order error:", error);
+            alert("Order could not be placed: " + error.message);
+            return;
+        }
 
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-        alert("Please enter a valid 10-digit mobile number.");
-        return;
-    }
+        sessionStorage.removeItem("kiltaCart");
+        sessionStorage.removeItem("kiltaRestaurant");
 
-    if (!cart.length || !restaurant) {
-        alert("Your cart is empty.");
-        return;
-    }
-
-    const { data: { user }, error: authError } = await db.auth.getUser();
-console.log("Logged in User ID:", user?.id);
-    if (authError || !user) {
-        alert("Please login before placing your order.");
-        window.location.href = "customer-login.html";
-        return;
-    }
-
-    const customTip = document.getElementById("customTip").value;
-    const tip = customTip !== "" ? Math.max(0, Number(customTip)) : selectedTip;
-
-    if (!Number.isFinite(tip) || tip > 10000) {
-        alert("Please enter a valid tip amount.");
-        return;
-    }
-
-    const fee = Math.round(subtotal * 0.09);
-    const delivery = 35;
-    const total = subtotal + delivery + fee + tip;
-
-    const orderData = {
-    customer_id: user.id,
-    customer_name: name,
-    phone: phone,
-    address: address,
-    landmark: landmark,
-
-    delivery_latitude: savedDeliveryLocation?.latitude ?? null,
-    delivery_longitude: savedDeliveryLocation?.longitude ?? null,
-
-    restaurant_id: restaurant.id,
-    restaurant_name: restaurant.name,
-    items: cart,
-    total_amount: total,
-    delivery_charge: delivery,
-    platform_fee: fee,
-    rider_tip: tip,
-    payment_method: "COD",
-    status: "pending"
-};
-
-    button.disabled = true;
-    button.textContent = "Placing Order...";
-
-    const { error } = await db
-    .from("orders")
-    .insert([orderData]);
-    button.disabled = false;
-    button.textContent = "Place Order";
-
-    if (error) {
-        console.error("Order error:", error);
-        alert("Order could not be placed: " + error.message);
-        return;
-    }
-
-   sessionStorage.removeItem("kiltaCart");
-sessionStorage.removeItem("kiltaRestaurant");
-
-document.getElementById("orderSuccessModal").style.display = "flex";
-
-});
+        document.getElementById("orderSuccessModal").style.display = "flex";
+    });
 </script>
 
 <div id="orderSuccessModal" class="success-overlay">
@@ -650,11 +734,13 @@ document.getElementById("orderSuccessModal").style.display = "flex";
         </p>
 
         <button id="successContinueButton" onclick="window.location.href='customer-dashboard.html'">
-    Continue To Dashboard →
-</button>
+            Continue To Dashboard →
+        </button>
+
         <div class="success-brand">KILTA</div>
 
     </div>
 </div>
+
 </body>
 </html>
