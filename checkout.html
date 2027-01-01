@@ -325,7 +325,15 @@
     </style>
 </head>
 <body>
+<style>
+    .checkout-container {
+        display: none;
+    }
 
+    body.customer-authenticated .checkout-container {
+        display: block;
+    }
+</style>
 <div class="checkout-container">
 
     <a href="index.html" class="back-link">← Back To KILTA</a>
@@ -412,6 +420,20 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 <script>
+    (async function checkCustomerLogin() {
+    const db = window.kiltaSupabase;
+
+    const { data: { user }, error } = await db.auth.getUser();
+
+    if (error || !user) {
+    window.location.replace(
+        "customer-login.html?redirect=checkout.html"
+    );
+    return;
+}
+
+document.body.classList.add("customer-authenticated");
+})();
     const cart = JSON.parse(sessionStorage.getItem("kiltaCart") || "[]");
     const restaurant = JSON.parse(sessionStorage.getItem("kiltaRestaurant") || "null");
 
@@ -450,7 +472,16 @@
         document.getElementById("riderTip").textContent = "₹" + tip;
         document.getElementById("grandTotal").textContent = "₹" + total;
     }
+function isKiltaOrderTimeOpen() {
+    const time = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).format(new Date());
 
+    return time >= "08:00" && time < "20:00";
+}
     document.querySelectorAll("[data-tip]").forEach(button => {
         button.addEventListener("click", () => {
             selectedTip = Number(button.dataset.tip);
@@ -509,6 +540,10 @@
 const customerDetailsPromise = loadCustomerDetails();
 
 document.getElementById("placeOrderButton").addEventListener("click", async () => {
+   if (!isKiltaOrderTimeOpen()) {
+    alert("KILTA orders are available only between 8:00 AM and 8:00 PM. Please try again during order hours.");
+    return;
+}
     const db = window.kiltaSupabase;
     await customerDetailsPromise;
 

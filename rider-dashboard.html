@@ -441,6 +441,17 @@ main {
       <h2 id="delivered">0</h2>
     </div>
 
+
+<div class="stat">
+    <p>Total Cash Collection</p>
+    <h2 id="cashCollection">₹0</h2>
+</div>
+
+<div class="stat">
+    <p>Total Rider Earnings</p>
+    <h2 id="riderEarnings">₹0</h2>
+</div>
+
   </section>
 
   <h2 class="heading">My Deliveries</h2>
@@ -756,7 +767,27 @@ async function loadDeliveries() {
     orders.filter(o =>
       String(o.status).toLowerCase() === "delivered"
     ).length;
+// Financial Calculations
+const deliveredOrders = orders.filter(o =>
+    String(o.status || "").trim().toLowerCase() === "delivered"
+);
 
+// COD Orders Ki Total Cash Collection
+const cashCollection = deliveredOrders
+    .filter(o =>
+        String(o.payment_method || "").trim().toLowerCase() === "cod"
+    )
+    .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+
+// Rider Earnings: ₹30 Per Delivered Order
+const riderEarnings = deliveredOrders.length * 30;
+
+// Update Dashboard
+document.getElementById("cashCollection").textContent =
+    "₹" + cashCollection.toLocaleString("en-IN");
+
+document.getElementById("riderEarnings").textContent =
+    "₹" + riderEarnings.toLocaleString("en-IN");
   if (!orders.length) {
 
     message.textContent = "No deliveries assigned yet.";

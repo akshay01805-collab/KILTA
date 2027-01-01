@@ -2,271 +2,525 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KILTA | Customer Login</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title>KILTA | Customer Login</title>
 
-  <style>
-    * { box-sizing: border-box; }
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background: #f5f5f5;
-      color: #111;
-      font-family: Arial, sans-serif;
-    }
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      padding: 30px;
-      background: white;
-      border: 1px solid #e5e5e5;
-      border-radius: 16px;
-    }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #0B1B12, #17452D);
+            font-family: Arial, sans-serif;
+            color: #101410;
+        }
 
-    .logo {
-      font-size: 32px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      text-align: center;
-    }
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 38px 32px;
+            background: #ffffff;
+            border: 1px solid #DFE8E0;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
 
-    .subtitle {
-      text-align: center;
-      color: #777;
-      margin-bottom: 25px;
-    }
+        .logo {
+            text-align: center;
+            color: #17452D;
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: 5px;
+        }
 
-    h2 { margin-bottom: 8px; }
+        .subtitle {
+            text-align: center;
+            color: #718078;
+            margin-top: 8px;
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
 
-    input {
-      width: 100%;
-      padding: 14px;
-      margin: 8px 0;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      font-size: 15px;
-    }
+        h2 {
+            color: #17452D;
+            font-size: 25px;
+            font-weight: 850;
+            margin-bottom: 9px;
+        }
 
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 8px;
-      background: #111;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+        .section-description {
+            color: #718078;
+            font-size: 14px;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
 
-    .switch {
-      margin-top: 18px;
-      text-align: center;
-      color: #555;
-      font-size: 14px;
-    }
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 8px 0;
+            border: 1px solid #DFE8E0;
+            border-radius: 10px;
+            background: #F7FAF7;
+            color: #101410;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s ease;
+        }
 
-    .switch a {
-      color: #111;
-      font-weight: bold;
-      cursor: pointer;
-    }
+        input:focus {
+            border-color: #17452D;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(23, 69, 45, 0.08);
+        }
 
-    #message {
-      margin-top: 15px;
-      font-size: 14px;
-      line-height: 1.5;
-    }
+        input::placeholder {
+            color: #929D95;
+        }
 
-    .hidden { display: none; }
-  </style>
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 16px;
+            border: none;
+            border-radius: 10px;
+            background: #17452D;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            background: #0B1B12;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .switch {
+            margin-top: 24px;
+            text-align: center;
+            color: #718078;
+            font-size: 14px;
+        }
+
+        .switch a {
+            color: #17452D;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .switch a:hover {
+            text-decoration: underline;
+        }
+
+        #message {
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .brand-footer {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid #EDF1ED;
+            text-align: center;
+            color: #9AA59D;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 30px 22px;
+            }
+
+            .logo {
+                font-size: 35px;
+            }
+
+            h2 {
+                font-size: 23px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-  <main class="auth-card">
+    <main class="auth-card">
 
-    <div class="logo">KILTA</div>
-    <p class="subtitle">Your Local Food, Delivered.</p>
+        <div class="logo">KILTA</div>
 
-    <section id="signupSection">
-      <h2>Create Account</h2>
-      <p>Join KILTA and order your favourites.</p>
+        <p class="subtitle">
+            Your Local Food, Delivered.
+        </p>
 
-      <form id="signupForm">
-        <input id="fullName" type="text"
-          placeholder="Full Name" required>
+        <!-- SIGNUP SECTION -->
 
-        <input id="phone" type="tel"
-          placeholder="Mobile Number" required
-          pattern="[0-9]{10}" maxlength="10">
+        <section id="signupSection">
 
-        <input id="signupEmail" type="email"
-          placeholder="Email Address" required>
+            <h2>Create Account</h2>
 
-        <input id="signupPassword" type="password"
-          placeholder="Password (minimum 8 characters)"
-          minlength="8" required>
+            <p class="section-description">
+                Join KILTA And Order Your Favourites.
+            </p>
 
-        <button type="submit">Create Account</button>
-      </form>
+            <form id="signupForm">
 
-      <div class="switch">
-        Already have an account?
-        <a id="showLogin">Login</a>
-      </div>
-    </section>
+                <input
+                    id="fullName"
+                    type="text"
+                    placeholder="Full Name"
+                    autocomplete="name"
+                    required
+                >
 
-    <section id="loginSection" class="hidden">
-      <h2>Welcome Back</h2>
-      <p>Login to your KILTA account.</p>
+                <input
+                    id="phone"
+                    type="tel"
+                    placeholder="Mobile Number"
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    autocomplete="tel"
+                    required
+                >
 
-      <form id="loginForm">
-        <input id="loginEmail" type="email"
-          placeholder="Email Address" required>
+                <input
+                    id="signupEmail"
+                    type="email"
+                    placeholder="Email Address"
+                    autocomplete="email"
+                    required
+                >
 
-        <input id="loginPassword" type="password"
-          placeholder="Password" required>
+                <input
+                    id="signupPassword"
+                    type="password"
+                    placeholder="Password (Minimum 8 Characters)"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
 
-        <button type="submit">Login</button>
-      </form>
+                <button type="submit" id="signupButton">
+                    Create Account
+                </button>
 
-      <div class="switch">
-        New to KILTA?
-        <a id="showSignup">Create Account</a>
-      </div>
-    </section>
+            </form>
 
-    <p id="message" role="status"></p>
+            <div class="switch">
+                Already Have An Account?
+                <a id="showLogin">Login</a>
+            </div>
 
-  </main>
+        </section>
 
-  <script>
-    // Use the SAME Supabase URL and publishable key
-    // that are already present in your script.js.
-    const SUPABASE_URL = "https://nimjxucvejstvmhogogw.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_w-TZNnGOrQYHRH0N4_1dTw_sEJkpG2V";
+        <!-- LOGIN SECTION -->
 
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+        <section id="loginSection" class="hidden">
 
-    const signupSection = document.getElementById("signupSection");
-    const loginSection = document.getElementById("loginSection");
-    const message = document.getElementById("message");
+            <h2>Welcome Back</h2>
 
-    function showMessage(text, isError = false) {
-      message.textContent = text;
-      message.style.color = isError ? "#c62828" : "#16803c";
-    }
+            <p class="section-description">
+                Login To Your KILTA Account.
+            </p>
 
-    document.getElementById("showLogin").onclick = () => {
-      signupSection.classList.add("hidden");
-      loginSection.classList.remove("hidden");
-      showMessage("");
-    };
+            <form id="loginForm">
 
-    document.getElementById("showSignup").onclick = () => {
-      loginSection.classList.add("hidden");
-      signupSection.classList.remove("hidden");
-      showMessage("");
-    };
+                <input
+                    id="loginEmail"
+                    type="email"
+                    placeholder="Email Address"
+                    autocomplete="email"
+                    required
+                >
 
-    // CUSTOMER SIGNUP
-    document.getElementById("signupForm").addEventListener(
-      "submit", async (event) => {
-        event.preventDefault();
+                <input
+                    id="loginPassword"
+                    type="password"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    required
+                >
 
-        const fullName =
-          document.getElementById("fullName").value.trim();
+                <button type="submit" id="loginButton">
+                    Login
+                </button>
 
-        const phone =
-          document.getElementById("phone").value.trim();
+            </form>
 
-        const email =
-          document.getElementById("signupEmail").value.trim();
+            <div class="switch">
+                New To KILTA?
+                <a id="showSignup">Create Account</a>
+            </div>
 
-        const password =
-          document.getElementById("signupPassword").value;
+        </section>
 
-        showMessage("Creating your account...");
+        <p id="message" role="status" aria-live="polite"></p>
 
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin +
-              "/customer-login.html",
-            data: {
-              full_name: fullName,
-              phone: phone
+        <div class="brand-footer">
+            MADE FOR THEOG
+        </div>
+
+    </main>
+
+    <script>
+
+        // SUPABASE CONNECTION
+
+        const client = window.kiltaSupabase;
+
+        if (!client) {
+            document.getElementById("message").textContent =
+                "Connection Error. Please Refresh The Page.";
+
+            document.getElementById("message").style.color = "#c62828";
+
+            throw new Error("KILTA Supabase client not initialized.");
+        }
+
+        // LOGIN REDIRECT
+
+        const redirectAfterLogin =
+            new URLSearchParams(window.location.search).get("redirect") ||
+            "customer-dashboard.html";
+
+        function redirectCustomer() {
+
+            const allowedPages = [
+                "customer-dashboard.html",
+                "checkout.html"
+            ];
+
+            if (allowedPages.includes(redirectAfterLogin)) {
+                window.location.replace(redirectAfterLogin);
+            } else {
+                window.location.replace("customer-dashboard.html");
             }
-          }
-        });
-
-        if (error) {
-          showMessage(error.message, true);
-          return;
         }
 
-        if (data.session) {
-  showMessage("Account created! Redirecting...");
+        // ELEMENTS
 
-  setTimeout(() => {
-window.location.href = "customer-dashboard.html";
-  }, 1000);
+        const signupSection =
+            document.getElementById("signupSection");
 
-} else {
-  showMessage(
-    "Account created! Please verify your email, then login."
-  );
-}
-      }
-    );
+        const loginSection =
+            document.getElementById("loginSection");
 
-    // CUSTOMER LOGIN
-    document.getElementById("loginForm").addEventListener(
-      "submit", async (event) => {
-        event.preventDefault();
+        const message =
+            document.getElementById("message");
 
-        const email =
-          document.getElementById("loginEmail").value.trim();
-
-        const password =
-          document.getElementById("loginPassword").value;
-
-        showMessage("Logging in...");
-
-        const { data, error } =
-          await client.auth.signInWithPassword({
-            email,
-            password
-          });
-
-        if (error) {
-          showMessage(error.message, true);
-          return;
+        function showMessage(text, isError = false) {
+            message.textContent = text;
+            message.style.color = isError ? "#c62828" : "#16803c";
         }
 
-        showMessage("Login successful! Welcome to KILTA.");
+        // SWITCH TO LOGIN
 
-setTimeout(() => {
-window.location.href = "customer-dashboard.html";
-}, 1000);
-      }
-    );
+        document.getElementById("showLogin").onclick = () => {
 
-  </script>
+            signupSection.classList.add("hidden");
+            loginSection.classList.remove("hidden");
+
+            showMessage("");
+
+        };
+
+        // SWITCH TO SIGNUP
+
+        document.getElementById("showSignup").onclick = () => {
+
+            loginSection.classList.add("hidden");
+            signupSection.classList.remove("hidden");
+
+            showMessage("");
+
+        };
+
+        // OPEN LOGIN DIRECTLY WHEN COMING FROM CHECKOUT
+
+        if (redirectAfterLogin === "checkout.html") {
+
+            signupSection.classList.add("hidden");
+            loginSection.classList.remove("hidden");
+
+        }
+
+        // CUSTOMER SIGNUP
+
+        document.getElementById("signupForm").addEventListener(
+            "submit",
+            async (event) => {
+
+                event.preventDefault();
+
+                const button =
+                    document.getElementById("signupButton");
+
+                const fullName =
+                    document.getElementById("fullName").value.trim();
+
+                const phone =
+                    document.getElementById("phone").value.trim();
+
+                const email =
+                    document.getElementById("signupEmail").value.trim();
+
+                const password =
+                    document.getElementById("signupPassword").value;
+
+                if (!/^[0-9]{10}$/.test(phone)) {
+                    showMessage(
+                        "Please Enter A Valid 10-Digit Mobile Number.",
+                        true
+                    );
+                    return;
+                }
+
+                button.disabled = true;
+                button.textContent = "Creating Account...";
+
+                showMessage("Creating Your Account...");
+
+                try {
+
+                    const { data, error } = await client.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            emailRedirectTo:
+                                window.location.origin +
+                                "/customer-login.html",
+
+                            data: {
+                                full_name: fullName,
+                                phone: phone
+                            }
+                        }
+                    });
+
+                    if (error) {
+                        showMessage(error.message, true);
+                        return;
+                    }
+
+                    if (data.session) {
+
+                        showMessage(
+                            "Account Created! Redirecting..."
+                        );
+
+                        setTimeout(() => {
+                            redirectCustomer();
+                        }, 1000);
+
+                    } else {
+
+                        showMessage(
+                            "Account Created! Please Verify Your Email, Then Login."
+                        );
+
+                    }
+
+                } catch (error) {
+
+                    showMessage(error.message, true);
+
+                } finally {
+
+                    button.disabled = false;
+                    button.textContent = "Create Account";
+
+                }
+
+            }
+        );
+
+        // CUSTOMER LOGIN
+
+        document.getElementById("loginForm").addEventListener(
+            "submit",
+            async (event) => {
+
+                event.preventDefault();
+
+                const button =
+                    document.getElementById("loginButton");
+
+                const email =
+                    document.getElementById("loginEmail").value.trim();
+
+                const password =
+                    document.getElementById("loginPassword").value;
+
+                button.disabled = true;
+                button.textContent = "Logging In...";
+
+                showMessage("Logging In...");
+
+                try {
+
+                    const { data, error } =
+                        await client.auth.signInWithPassword({
+                            email,
+                            password
+                        });
+
+                    if (error) {
+                        showMessage(error.message, true);
+                        return;
+                    }
+
+                    showMessage(
+                        "Login Successful! Welcome To KILTA."
+                    );
+
+                    setTimeout(() => {
+                        redirectCustomer();
+                    }, 1000);
+
+                } catch (error) {
+
+                    showMessage(error.message, true);
+
+                } finally {
+
+                    button.disabled = false;
+                    button.textContent = "Login";
+
+                }
+
+            }
+        );
+
+    </script>
 
 </body>
 </html>
