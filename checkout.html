@@ -6,335 +6,328 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KILTA | Checkout</title>
     <link rel="stylesheet" href="style.css">
+
     <style>
-        
-/* KILTA PREMIUM CHECKOUT DESIGN */
+        .checkout-container {
+            max-width: 850px !important;
+            margin: 45px auto !important;
+            padding: 25px !important;
+        }
 
-.checkout-container {
-    max-width: 850px !important;
-    margin: 45px auto !important;
-    padding: 25px !important;
-}
+        .checkout-container h1 {
+            font-size: 36px;
+            font-weight: 900;
+            color: #101410;
+            margin-bottom: 5px;
+        }
 
-.checkout-container h1 {
-    font-size: 36px;
-    font-weight: 900;
-    color: #101410;
-    margin-bottom: 5px;
-}
+        .checkout-container > p {
+            color: #718078;
+            margin-bottom: 25px;
+        }
 
-.checkout-container > p {
-    color: #718078;
-    margin-bottom: 25px;
-}
+        .back-link {
+            color: #17452D !important;
+            font-weight: 700;
+        }
 
-.back-link {
-    color: #17452D !important;
-    font-weight: 700;
-}
+        .checkout-card {
+            background: #ffffff !important;
+            padding: 28px !important;
+            border: 1px solid #DFE8E0 !important;
+            border-radius: 16px !important;
+            margin-bottom: 22px !important;
+            box-shadow: 0 5px 20px rgba(11, 27, 18, 0.04);
+        }
 
-.checkout-card {
-    background: #ffffff !important;
-    padding: 28px !important;
-    border: 1px solid #DFE8E0 !important;
-    border-radius: 16px !important;
-    margin-bottom: 22px !important;
-    box-shadow: 0 5px 20px rgba(11, 27, 18, 0.04);
-}
+        .checkout-card h2 {
+            color: #17452D;
+            font-size: 22px;
+            font-weight: 850;
+            margin-bottom: 18px;
+        }
 
-.checkout-card h2 {
-    color: #17452D;
-    font-size: 22px;
-    font-weight: 850;
-    margin-bottom: 18px;
-}
+        .checkout-card label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: #26352B;
+        }
 
-.checkout-card label {
-    display: block;
-    font-size: 14px;
-    font-weight: 700;
-    color: #26352B;
-}
+        .checkout-card input {
+            width: 100%;
+            padding: 15px !important;
+            border: 1px solid #DCE5DD !important;
+            border-radius: 10px !important;
+            background: #FAFCFA;
+            font-size: 15px;
+            outline: none;
+        }
 
-.checkout-card input {
-    width: 100%;
-    padding: 15px !important;
-    border: 1px solid #DCE5DD !important;
-    border-radius: 10px !important;
-    background: #FAFCFA;
-    font-size: 15px;
-    outline: none;
-}
+        .checkout-card input:focus {
+            border-color: #17452D !important;
+            background: #ffffff;
+        }
 
-.checkout-card input:focus {
-    border-color: #17452D !important;
-    background: #ffffff;
-}
+        .checkout-item,
+        .bill-row {
+            padding: 15px 0 !important;
+            border-bottom: 1px solid #EDF1ED !important;
+        }
 
-.checkout-item,
-.bill-row {
-    padding: 15px 0 !important;
-    border-bottom: 1px solid #EDF1ED !important;
-}
+        .bill-total {
+            border-top: 2px solid #17452D !important;
+            font-size: 21px !important;
+            color: #17452D;
+        }
 
-.bill-total {
-    border-top: 2px solid #17452D !important;
-    font-size: 21px !important;
-    color: #17452D;
-}
+        .tip-options button {
+            padding: 12px 20px !important;
+            border: 1px solid #DCE5DD !important;
+            border-radius: 10px !important;
+            font-weight: 700;
+            color: #17452D;
+        }
 
-.tip-options button {
-    padding: 12px 20px !important;
-    border: 1px solid #DCE5DD !important;
-    border-radius: 10px !important;
-    font-weight: 700;
-    color: #17452D;
-}
+        .tip-options button.active {
+            background: #17452D !important;
+            color: #ffffff !important;
+            border-color: #17452D !important;
+        }
 
-.tip-options button.active {
-    background: #17452D !important;
-    color: #ffffff !important;
-    border-color: #17452D !important;
-}
+        .place-order-btn {
+            display: block;
+            width: 100%;
+            padding: 19px !important;
+            background: #17452D !important;
+            border-radius: 12px !important;
+            font-size: 19px !important;
+            font-weight: 850 !important;
+            transition: 0.2s ease;
+        }
 
-.place-order-btn {
-    display: block;
-    width: 100%;
-    padding: 19px !important;
-    background: #17452D !important;
-    border-radius: 12px !important;
-    font-size: 19px !important;
-    font-weight: 850 !important;
-    transition: 0.2s ease;
-}
+        .place-order-btn:hover {
+            background: #0B1B12 !important;
+            transform: translateY(-2px);
+        }
 
-.place-order-btn:hover {
-    background: #0B1B12 !important;
-    transform: translateY(-2px);
-}
+        .place-order-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
 
-@media (max-width: 600px) {
-    .checkout-container {
-        margin: 15px auto !important;
-        padding: 15px !important;
-    }
+        @media (max-width: 600px) {
+            .checkout-container {
+                margin: 15px auto !important;
+                padding: 15px !important;
+            }
 
-    .checkout-container h1 {
-        font-size: 29px;
-    }
+            .checkout-container h1 {
+                font-size: 29px;
+            }
 
-    .checkout-card {
-        padding: 20px !important;
-    }
-}
+            .checkout-card {
+                padding: 20px !important;
+            }
+        }
 
-/* KILTA ORDER SUMMARY & BILL UPGRADE */
+        #checkoutItems {
+            margin-top: 10px;
+        }
 
-#checkoutItems {
-    margin-top: 10px;
-}
+        .checkout-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 4px !important;
+            font-size: 15px;
+            color: #26352B;
+        }
 
-.checkout-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    padding: 16px 4px !important;
-    font-size: 15px;
-    color: #26352B;
-}
+        .checkout-item strong {
+            color: #17452D;
+            font-size: 16px;
+            white-space: nowrap;
+        }
 
-.checkout-item strong {
-    color: #17452D;
-    font-size: 16px;
-    white-space: nowrap;
-}
+        .checkout-card:nth-of-type(3) p {
+            color: #718078;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
 
-/* RIDER TIP SECTION */
+        .tip-options {
+            gap: 12px !important;
+        }
 
-.checkout-card:nth-of-type(3) p {
-    color: #718078;
-    line-height: 1.6;
-    margin-bottom: 18px;
-}
+        .tip-options button {
+            min-width: 75px;
+            padding: 13px 18px !important;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
 
-.tip-options {
-    gap: 12px !important;
-}
+        .tip-options button:hover {
+            border-color: #17452D !important;
+            transform: translateY(-2px);
+        }
 
-.tip-options button {
-    min-width: 75px;
-    padding: 13px 18px !important;
-    font-size: 14px;
-    transition: 0.2s ease;
-}
+        #customTip {
+            margin-top: 18px;
+        }
 
-.tip-options button:hover {
-    border-color: #17452D !important;
-    transform: translateY(-2px);
-}
+        .checkout-card:has(#grandTotal) {
+            background: #F9FCF9 !important;
+        }
 
-#customTip {
-    margin-top: 18px;
-}
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            color: #526057;
+        }
 
-/* BILL SUMMARY */
+        .bill-row strong {
+            color: #17251B;
+            font-size: 15px;
+        }
 
-.checkout-card:has(#grandTotal) {
-    background: #F9FCF9 !important;
-}
+        .bill-total {
+            margin-top: 15px !important;
+            padding-top: 20px !important;
+            font-size: 18px !important;
+            color: #17452D !important;
+        }
 
-.bill-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 15px;
-    color: #526057;
-}
+        .bill-total strong {
+            font-size: 24px !important;
+            color: #17452D !important;
+        }
 
-.bill-row strong {
-    color: #17251B;
-    font-size: 15px;
-}
+        .checkout-card:has(.place-order-btn) {
+            border-color: #DFE8E0;
+        }
 
-.bill-total {
-    margin-top: 15px !important;
-    padding-top: 20px !important;
-    font-size: 18px !important;
-    color: #17452D !important;
-}
+        @media (max-width: 600px) {
+            .tip-options {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+            }
 
-.bill-total strong {
-    font-size: 24px !important;
-    color: #17452D !important;
-}
+            .tip-options button {
+                min-width: 0;
+                padding: 12px 8px !important;
+            }
 
-.checkout-card:has(.place-order-btn) {
-    border-color: #DFE8E0;
-}
+            .bill-total strong {
+                font-size: 21px !important;
+            }
+        }
 
-@media (max-width: 600px) {
-    .tip-options {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-    }
+        .success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 20, 12, 0.75);
+            backdrop-filter: blur(6px);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
 
-    .tip-options button {
-        min-width: 0;
-        padding: 12px 8px !important;
-    }
+        .success-modal {
+            width: 100%;
+            max-width: 430px;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 38px 28px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: successPop 0.35s ease;
+        }
 
-    .bill-total strong {
-        font-size: 21px !important;
-    }
-}
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 22px;
+            background: #E5F3E9;
+            color: #17452D;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 900;
+        }
 
-/* KILTA ORDER SUCCESS MODAL */
+        .success-modal h2 {
+            font-size: 27px;
+            color: #17452D;
+            margin-bottom: 12px;
+        }
 
-.success-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 20, 12, 0.75);
-    backdrop-filter: blur(6px);
-    z-index: 99999;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-}
+        .success-message {
+            font-size: 16px;
+            font-weight: 700;
+            color: #26352B;
+        }
 
-.success-modal {
-    width: 100%;
-    max-width: 430px;
-    background: #ffffff;
-    border-radius: 22px;
-    padding: 38px 28px;
-    text-align: center;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-    animation: successPop 0.35s ease;
-}
+        .success-submessage {
+            color: #718078;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 12px 0 25px;
+        }
 
-.success-icon {
-    width: 75px;
-    height: 75px;
-    margin: 0 auto 22px;
-    background: #E5F3E9;
-    color: #17452D;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 42px;
-    font-weight: 900;
-}
+        #successContinueButton {
+            width: 100%;
+            padding: 16px;
+            background: #17452D;
+            color: white;
+            border: none;
+            border-radius: 11px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
 
-.success-modal h2 {
-    font-size: 27px;
-    color: #17452D;
-    margin-bottom: 12px;
-}
+        #successContinueButton:hover {
+            background: #0B1B12;
+        }
 
-.success-message {
-    font-size: 16px;
-    font-weight: 700;
-    color: #26352B;
-}
+        .success-brand {
+            margin-top: 22px;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #17452D;
+        }
 
-.success-submessage {
-    color: #718078;
-    font-size: 14px;
-    line-height: 1.6;
-    margin: 12px 0 25px;
-}
+        @keyframes successPop {
+            from {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
 
-#successContinueButton {
-    width: 100%;
-    padding: 16px;
-    background: #17452D;
-    color: white;
-    border: none;
-    border-radius: 11px;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-}
+        .checkout-container {
+            display: none;
+        }
 
-#successContinueButton:hover {
-    background: #0B1B12;
-}
-
-.success-brand {
-    margin-top: 22px;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    color: #17452D;
-}
-
-@keyframes successPop {
-    from {
-        opacity: 0;
-        transform: scale(0.85);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
+        body.customer-authenticated .checkout-container {
+            display: block;
+        }
     </style>
 </head>
+
 <body>
-
-<style>
-    .checkout-container {
-        display: none;
-    }
-
-    body.customer-authenticated .checkout-container {
-        display: block;
-    }
-</style>
 
 <div class="checkout-container">
 
@@ -389,7 +382,12 @@
 
         <div class="bill-row">
             <span>Delivery Charge</span>
-            <strong>₹35</strong>
+            <strong id="deliveryCharge">₹35</strong>
+        </div>
+
+        <div class="bill-row">
+            <span>Delivery Distance</span>
+            <strong id="deliveryDistance">Calculating...</strong>
         </div>
 
         <div class="bill-row">
@@ -413,7 +411,6 @@
         <p>Cash On Delivery (COD)</p>
     </div>
 
-    <!-- TEMPORARY ORDER CLOSURE NOTICE -->
     <div id="kiltaClosedNotice" role="status" style="
         display:none;
         background:#FFF4E5;
@@ -459,12 +456,17 @@
     const restaurant = JSON.parse(sessionStorage.getItem("kiltaRestaurant") || "null");
 
     const checkoutItems = document.getElementById("checkoutItems");
+
     const subtotal = cart.reduce(
         (sum, item) => sum + Number(item.price) * Number(item.quantity),
         0
     );
 
+    // All shared checkout variables are declared once, before updateBill().
     let selectedTip = 0;
+    let calculatedDeliveryCharge = 35;
+    let calculatedDistanceKm = null;
+    let deliveryAvailable = false;
 
     if (!cart.length || !restaurant) {
         alert("Your cart is empty. Please add items first.");
@@ -492,14 +494,30 @@
 
     function updateBill() {
         const custom = document.getElementById("customTip").value;
-        const tip = custom !== "" ? Math.max(0, Number(custom)) : selectedTip;
-        const fee = Math.round(subtotal * 0.09);
-        const total = subtotal + 35 + fee + tip;
 
-        document.getElementById("itemSubtotal").textContent = "₹" + subtotal;
-        document.getElementById("platformFee").textContent = "₹" + fee;
-        document.getElementById("riderTip").textContent = "₹" + tip;
-        document.getElementById("grandTotal").textContent = "₹" + total;
+        const tip = custom !== ""
+            ? Math.max(0, Number(custom))
+            : selectedTip;
+
+        const fee = Math.round(subtotal * 0.09);
+
+        const total =
+            subtotal + calculatedDeliveryCharge + fee + tip;
+
+        document.getElementById("itemSubtotal").textContent =
+            "₹" + subtotal;
+
+        document.getElementById("deliveryCharge").textContent =
+            "₹" + calculatedDeliveryCharge;
+
+        document.getElementById("platformFee").textContent =
+            "₹" + fee;
+
+        document.getElementById("riderTip").textContent =
+            "₹" + tip;
+
+        document.getElementById("grandTotal").textContent =
+            "₹" + total;
     }
 
     function isKiltaOrderTimeOpen() {
@@ -513,8 +531,7 @@
         return time >= "08:00" && time < "20:00";
     }
 
-    // TEMPORARY CLOSURE: KILTA orders are closed on 1 January 2027 (India time).
-    // Ordering automatically becomes available again from 2 January 2027.
+    // Temporary closure on 1 January 2027.
     function isKiltaClosedToday() {
         const today = new Intl.DateTimeFormat("en-CA", {
             timeZone: "Asia/Kolkata",
@@ -523,7 +540,7 @@
             day: "2-digit"
         }).format(new Date());
 
-        return today === "2027-01-01";
+      return today === "2027-01-01";
     }
 
     function updateOrderingAvailability() {
@@ -535,7 +552,10 @@
         const closed = isKiltaClosedToday();
 
         button.disabled = closed;
-        button.textContent = closed ? "Orders Closed Today" : "Place Order";
+        button.textContent = closed
+            ? "Orders Closed Today"
+            : "Place Order";
+
         button.style.opacity = closed ? "0.6" : "";
         button.style.cursor = closed ? "not-allowed" : "";
 
@@ -545,6 +565,7 @@
     document.querySelectorAll("[data-tip]").forEach(button => {
         button.addEventListener("click", () => {
             selectedTip = Number(button.dataset.tip);
+
             document.getElementById("customTip").value = "";
 
             document.querySelectorAll("[data-tip]").forEach(btn =>
@@ -597,8 +618,8 @@
                 profile.delivery_longitude !== null
             ) {
                 savedDeliveryLocation = {
-                    latitude: profile.delivery_latitude,
-                    longitude: profile.delivery_longitude,
+                    latitude: Number(profile.delivery_latitude),
+                    longitude: Number(profile.delivery_longitude),
                     verified: true
                 };
             } else {
@@ -609,12 +630,155 @@
 
     const customerDetailsPromise = loadCustomerDetails();
 
-    // Set the checkout button and notice according to today's availability.
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+
+        const a =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) *
+            Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+
+        return R * 2 * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+    }
+
+    async function calculateDeliveryPricing() {
+        const db = window.kiltaSupabase;
+
+        const distanceElement =
+            document.getElementById("deliveryDistance");
+
+        const chargeElement =
+            document.getElementById("deliveryCharge");
+
+        const button =
+            document.getElementById("placeOrderButton");
+
+        button.disabled = true;
+        button.textContent = "Calculating Delivery...";
+
+        // Do not allow pricing calculation to reopen orders on a closed day.
+        if (isKiltaClosedToday()) {
+            deliveryAvailable = false;
+            distanceElement.textContent = "Orders Closed Today";
+            chargeElement.textContent = "Unavailable";
+            updateOrderingAvailability();
+            return;
+        }
+
+        await customerDetailsPromise;
+
+        if (!savedDeliveryLocation?.verified) {
+            distanceElement.textContent = "Location Required";
+            chargeElement.textContent = "Unavailable";
+
+            deliveryAvailable = false;
+            button.disabled = true;
+            button.textContent = "Add Delivery Location";
+
+            return;
+        }
+
+        const { data: restaurantData, error } = await db
+            .from("restaurants")
+            .select("latitude, longitude")
+            .eq("id", restaurant.id)
+            .single();
+
+        if (
+            error ||
+            !restaurantData ||
+            restaurantData.latitude == null ||
+            restaurantData.longitude == null
+        ) {
+            distanceElement.textContent = "Unable To Calculate";
+            chargeElement.textContent = "Unavailable";
+
+            deliveryAvailable = false;
+            button.disabled = true;
+            button.textContent = "Delivery Unavailable";
+
+            console.error("Restaurant location error:", error);
+
+            return;
+        }
+
+        calculatedDistanceKm = calculateDistance(
+            savedDeliveryLocation.latitude,
+            savedDeliveryLocation.longitude,
+            Number(restaurantData.latitude),
+            Number(restaurantData.longitude)
+        );
+
+        if (calculatedDistanceKm <= 2) {
+            calculatedDeliveryCharge = 35;
+
+        } else if (calculatedDistanceKm <= 4) {
+            calculatedDeliveryCharge = 40;
+
+        } else if (calculatedDistanceKm <= 6) {
+            calculatedDeliveryCharge = 50;
+
+        } else if (calculatedDistanceKm <= 8) {
+            calculatedDeliveryCharge = 59;
+
+        } else {
+            deliveryAvailable = false;
+
+            distanceElement.textContent =
+                calculatedDistanceKm.toFixed(2) + " KM";
+
+            chargeElement.textContent = "Unavailable";
+
+            button.disabled = true;
+            button.textContent = "Outside Delivery Area";
+
+            return;
+        }
+
+        deliveryAvailable = true;
+
+        distanceElement.textContent =
+            calculatedDistanceKm.toFixed(2) + " KM";
+
+        chargeElement.textContent =
+            "₹" + calculatedDeliveryCharge;
+
+        updateBill();
+
+        button.disabled = false;
+        button.textContent = "Place Order";
+    }
+
+    // First update closure status, then calculate delivery pricing.
     updateOrderingAvailability();
+
+    calculateDeliveryPricing().catch(error => {
+        console.error("Delivery pricing error:", error);
+
+        document.getElementById("deliveryDistance").textContent =
+            "Unable To Calculate";
+
+        document.getElementById("deliveryCharge").textContent =
+            "Unavailable";
+
+        deliveryAvailable = false;
+
+        const pricingButton =
+            document.getElementById("placeOrderButton");
+
+        pricingButton.disabled = true;
+        pricingButton.textContent = "Delivery Unavailable";
+    });
 
     document.getElementById("placeOrderButton").addEventListener("click", async () => {
 
-        // Safety check: prevent order submission while KILTA is closed today.
         if (isKiltaClosedToday()) {
             alert("KILTA Orders Are Closed Today. We'll Be Back Tomorrow!");
             updateOrderingAvailability();
@@ -627,14 +791,23 @@
         }
 
         const db = window.kiltaSupabase;
+
         await customerDetailsPromise;
 
-        const name = document.getElementById("customerName").value.trim();
-        const phone = document.getElementById("customerPhone").value.trim();
-        const address = document.getElementById("customerAddress").value.trim();
-        const landmark = document.getElementById("customerLandmark").value.trim();
+        const name =
+            document.getElementById("customerName").value.trim();
 
-        const button = document.getElementById("placeOrderButton");
+        const phone =
+            document.getElementById("customerPhone").value.trim();
+
+        const address =
+            document.getElementById("customerAddress").value.trim();
+
+        const landmark =
+            document.getElementById("customerLandmark").value.trim();
+
+        const button =
+            document.getElementById("placeOrderButton");
 
         if (!name || !phone || !address) {
             alert("Please fill in your name, mobile number and delivery address.");
@@ -651,7 +824,8 @@
             return;
         }
 
-        const { data: { user }, error: authError } = await db.auth.getUser();
+        const { data: { user }, error: authError } =
+            await db.auth.getUser();
 
         console.log("Logged in User ID:", user?.id);
 
@@ -661,16 +835,27 @@
             return;
         }
 
-        const customTip = document.getElementById("customTip").value;
-        const tip = customTip !== "" ? Math.max(0, Number(customTip)) : selectedTip;
+        const customTip =
+            document.getElementById("customTip").value;
+
+        const tip = customTip !== ""
+            ? Math.max(0, Number(customTip))
+            : selectedTip;
 
         if (!Number.isFinite(tip) || tip > 10000) {
             alert("Please enter a valid tip amount.");
             return;
         }
 
+        if (!deliveryAvailable) {
+            alert("Delivery Is Not Available At This Location.");
+            return;
+        }
+
         const fee = Math.round(subtotal * 0.09);
-        const delivery = 35;
+
+        const delivery = calculatedDeliveryCharge;
+
         const total = subtotal + delivery + fee + tip;
 
         const orderData = {
@@ -680,16 +865,21 @@
             address: address,
             landmark: landmark,
 
-            delivery_latitude: savedDeliveryLocation?.latitude ?? null,
-            delivery_longitude: savedDeliveryLocation?.longitude ?? null,
+            delivery_latitude:
+                savedDeliveryLocation?.latitude ?? null,
+
+            delivery_longitude:
+                savedDeliveryLocation?.longitude ?? null,
 
             restaurant_id: restaurant.id,
             restaurant_name: restaurant.name,
             items: cart,
+
             total_amount: total,
             delivery_charge: delivery,
             platform_fee: fee,
             rider_tip: tip,
+
             payment_method: "COD",
             status: "pending"
         };
@@ -733,7 +923,10 @@
             Your food journey starts here!
         </p>
 
-        <button id="successContinueButton" onclick="window.location.href='customer-dashboard.html'">
+        <button
+            id="successContinueButton"
+            onclick="window.location.href='customer-dashboard.html'"
+        >
             Continue To Dashboard →
         </button>
 
