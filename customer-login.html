@@ -275,7 +275,13 @@
                 </button>
 
             </form>
-
+<p style="text-align:right;margin-top:12px;">
+    <a href="#" id="forgotPassword"
+       style="color:#17452D;font-weight:700;
+       text-decoration:none;font-size:14px;">
+        Forgot Password?
+    </a>
+</p>
             <div class="switch">
                 New To KILTA?
                 <a id="showSignup">Create Account</a>
@@ -367,7 +373,40 @@
         // OPEN LOGIN DIRECTLY WHEN COMING FROM CHECKOUT
 
         if (redirectAfterLogin === "checkout.html") {
+// FORGOT PASSWORD
 
+document.getElementById("forgotPassword").addEventListener(
+    "click",
+    async (event) => {
+
+        event.preventDefault();
+
+        const email = document.getElementById("loginEmail").value.trim();
+
+        if (!email) {
+            showMessage("Please Enter Your Email Address First.", true);
+            document.getElementById("loginEmail").focus();
+            return;
+        }
+
+        showMessage("Sending Password Reset Email...");
+
+        const { error } = await client.auth.resetPasswordForEmail(
+            email,
+            {
+                redirectTo:
+                    window.location.origin + "/reset-password.html"
+            }
+        );
+
+        if (error) {
+            showMessage(error.message, true);
+            return;
+        }
+
+        showMessage("Password Reset Link Sent! Please Check Your Email.");
+    }
+);
             signupSection.classList.add("hidden");
             loginSection.classList.remove("hidden");
 
