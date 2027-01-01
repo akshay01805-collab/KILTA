@@ -158,6 +158,124 @@ main {
         flex: 1;
     }
 }
+
+/* ORDERS MANAGEMENT */
+
+.orders-manager {
+    margin-top: 30px;
+}
+
+.orders-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.orders-heading h2 {
+    color: #17452D;
+}
+
+.orders-heading p {
+    color: #718078;
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+#refreshOrdersButton {
+    background: #17452D;
+    color: white;
+}
+
+.orders-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.orders-filters input,
+.orders-filters select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DFE8E0;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+    outline: none;
+}
+
+.orders-filters input:focus,
+.orders-filters select:focus {
+    border-color: #17452D;
+}
+
+#ordersMessage {
+    color: #718078;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.order-card {
+    border: 1px solid #DFE8E0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 15px;
+    background: #fff;
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.order-card-header h3 {
+    color: #17452D;
+    font-size: 16px;
+}
+
+.order-status {
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #E9EFEA;
+    color: #17452D;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.order-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.order-details strong {
+    color: #17452D;
+}
+
+.order-items {
+    margin-top: 15px;
+    padding: 12px;
+    background: #F3F7F3;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+@media(max-width:600px) {
+    .orders-filters,
+    .order-details {
+        grid-template-columns: 1fr;
+    }
+}
+
 </style>
 </head>
 
@@ -222,10 +340,47 @@ main {
 
     </section>
 
-    <section class="panel">
-        <h3>Recent Orders</h3>
-        <div class="empty">No orders yet.</div>
-    </section>
+    
+<section class="panel orders-manager">
+
+    <div class="orders-heading">
+        <div>
+            <h2>Orders Management</h2>
+            <p>Manage all KILTA customer orders.</p>
+        </div>
+        <button type="button" id="refreshOrdersButton">
+            Refresh Orders
+        </button>
+    </div>
+
+    <div class="orders-filters">
+        <input
+            type="text"
+            id="orderSearch"
+            placeholder="Search order, customer or phone..."
+        >
+
+        <select id="orderStatusFilter">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="preparing">Preparing</option>
+            <option value="ready">Ready</option>
+            <option value="picked up">Picked Up</option>
+            <option value="out_for_delivery">Out For Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+    </div>
+
+    <p id="ordersMessage">Loading orders...</p>
+
+    <div id="ordersList">
+        <div class="empty">Loading orders...</div>
+    </div>
+
+</section>
+
 
 </main>
 
@@ -455,33 +610,433 @@ saveAreaButton.addEventListener("click", async () => {
     }
 });
 
+/* ORDERS MANAGEMENT */
+
+let allAdminOrders = [];
+
+let allAdminRiders = [];
+
+async function loadAdminRiders() {
+
+    const { data, error } = await client
+        .from("staff_profiles")
+        .select("user_id, full_name, phone, role, is_active, is_online")
+        .eq("role", "rider")
+        .eq("is_active", true)
+        .order("full_name");
+
+    if (error) {
+        console.error("Rider loading error:", error);
+        throw error;
+    }
+
+    allAdminRiders = data || [];
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function formatItems(items) {
+    if (!items) return "No item details";
+
+    if (typeof items === "string") {
+        try {
+            items = JSON.parse(items);
+        } catch {
+            return escapeHTML(items);
+        }
+    }
+
+    if (Array.isArray(items)) {
+        return items.map(item => {
+            if (typeof item === "string") {
+                return escapeHTML(item);
+            }
+
+            const name = item.name || item.title || item.item_name || "Item";
+            const quantity = item.quantity || item.qty || 1;
+
+            return `${escapeHTML(name)} × ${escapeHTML(quantity)}`;
+        }).join("<br>");
+    }
+
+    if (typeof items === "object") {
+        return Object.entries(items).map(([name, quantity]) =>
+            `${escapeHTML(name)} × ${escapeHTML(quantity)}`
+        ).join("<br>");
+    }
+
+    return escapeHTML(items);
+}
+
+function renderOrders() {
+
+    const search = document
+        .getElementById("orderSearch")
+        .value.trim().toLowerCase();
+
+    const selectedStatus = document
+        .getElementById("orderStatusFilter")
+        .value;
+
+    const filteredOrders = allAdminOrders.filter(order => {
+
+        const searchText = [
+            order.id,
+            order.customer_name,
+            order.phone,
+            order.restaurant_name
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchText.includes(search);
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            order.status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    const ordersList = document.getElementById("ordersList");
+    const ordersMessage = document.getElementById("ordersMessage");
+
+    ordersMessage.textContent =
+        `${filteredOrders.length} order(s) found`;
+
+    if (filteredOrders.length === 0) {
+        ordersList.innerHTML =
+            '<div class="empty">No matching orders found.</div>';
+        return;
+    }
+
+    ordersList.innerHTML = filteredOrders.map(order => {
+
+        const date = order.created_at
+            ? new Date(order.created_at).toLocaleString("en-IN")
+            : "Not available";
+
+        const amount = Number(order.total_amount || 0);
+
+        return `
+            <div class="order-card">
+
+                <div class="order-card-header">
+                    <h3>Order #${escapeHTML(order.id.slice(0, 8))}</h3>
+
+                    <span class="order-status">
+                        ${escapeHTML(order.status || "Unknown")}
+                    </span>
+                </div>
+
+                <div class="order-details">
+
+                    <div>
+                        <strong>Customer</strong><br>
+                        ${escapeHTML(order.customer_name)}<br>
+                        ${escapeHTML(order.phone)}
+                    </div>
+
+                    <div>
+                        <strong>Restaurant</strong><br>
+                        ${escapeHTML(order.restaurant_name)}
+                    </div>
+
+                    <div>
+                        <strong>Delivery Address</strong><br>
+                        ${escapeHTML(order.address)}<br>
+                        ${escapeHTML(order.landmark || "")}
+                    </div>
+
+                    <div>
+                        <strong>Order Amount</strong><br>
+                        ₹${amount.toFixed(2)}<br>
+                        Payment: ${escapeHTML(order.payment_method)}
+                    </div>
+
+                    <div>
+                        <strong>Delivery Charge</strong><br>
+                        ₹${Number(order.delivery_charge || 0).toFixed(2)}
+                    </div>
+
+                    <div>
+                        <strong>Platform Fee</strong><br>
+                        ₹${Number(order.platform_fee || 0).toFixed(2)}
+                    </div>
+
+                    <div>
+                        <strong>Rider Tip</strong><br>
+                        ₹${Number(order.rider_tip || 0).toFixed(2)}
+                    </div>
+
+                    <div>
+                        <strong>Order Date</strong><br>
+                        ${escapeHTML(date)}
+                    </div>
+
+                </div>
+
+                <div class="order-items">
+                    <strong>Ordered Items</strong><br>
+                    ${formatItems(order.items)}
+                </div>
+
+              
+<div class="order-items rider-assignment-box">
+
+    <strong>Delivery Rider</strong>
+
+    <p class="assigned-rider" id="assigned-rider-${escapeHTML(order.id)}">
+        Rider ID: ${escapeHTML(order.rider_id || "Not Assigned")}
+    </p>
+
+    ${
+        ["delivered", "cancelled"].includes(
+            String(order.status || "").toLowerCase()
+        )
+        ? `<p>Assignment unavailable for this order.</p>`
+        : `
+            <div class="rider-assignment-controls">
+                <select
+                    class="rider-select"
+                    id="rider-select-${escapeHTML(order.id)}"
+                >
+                   
+<option value="">Select Rider</option>
+${allAdminRiders.map(rider => `
+    <option
+        value="${escapeHTML(rider.user_id)}"
+        ${rider.is_online ? "" : "disabled"}
+    >
+        ${escapeHTML(rider.full_name || "Unnamed Rider")}
+        ${rider.is_online ? " - Online" : " - Offline"}
+    </option>
+`).join("")}
+
+                </select>
+
+                <button
+                    type="button"
+                    class="assign-rider-button"
+                    data-order-id="${escapeHTML(order.id)}"
+                >
+                    ${order.rider_id ? "Reassign Rider" : "Assign Rider"}
+                </button>
+            </div>
+        `
+    }
+
+</div>
+
+
+            </div>
+        `;
+
+    }).join("");
+}
+
+/* MANUAL RIDER ASSIGNMENT */
+
+async function assignRider(orderId, riderId, button) {
+
+    if (!adminVerified) {
+        alert("Admin verification required.");
+        return;
+    }
+
+    if (!riderId) {
+        alert("Please select a rider.");
+        return;
+    }
+
+    const rider = allAdminRiders.find(
+        item => item.user_id === riderId
+    );
+
+    if (!rider || !rider.is_active || !rider.is_online) {
+        alert("Selected rider is not available.");
+        return;
+    }
+
+    const order = allAdminOrders.find(
+        item => item.id === orderId
+    );
+
+    if (!order) {
+        alert("Order not found.");
+        return;
+    }
+
+    if (["delivered", "cancelled"].includes(
+        String(order.status || "").toLowerCase()
+    )) {
+        alert("Completed or cancelled orders cannot be reassigned.");
+        return;
+    }
+
+    const activeStatuses = [
+        "accepted",
+        "preparing",
+        "ready",
+        "picked up",
+        "out_for_delivery"
+    ];
+
+    const activeOrders = allAdminOrders.filter(item =>
+        item.rider_id === riderId &&
+        activeStatuses.includes(
+            String(item.status || "").toLowerCase()
+        )
+    ).length;
+
+    if (activeOrders >= 2 && order.rider_id !== riderId) {
+        alert("This rider already has 2 active deliveries.");
+        return;
+    }
+
+    const confirmed = confirm(
+        `Assign order to ${rider.full_name}?`
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Assigning...";
+
+    try {
+
+        const { error } = await client
+            .from("orders")
+            .update({ rider_id: riderId })
+            .eq("id", orderId);
+
+        if (error) throw error;
+
+        alert(`Order assigned to ${rider.full_name} successfully!`);
+
+        await loadOrders();
+
+    } catch (error) {
+
+        console.error("Rider assignment error:", error);
+
+        alert("Assignment failed: " + error.message);
+
+        button.disabled = false;
+        button.textContent = "Assign Rider";
+    }
+}
+
+async function loadOrders() {
+
+    const ordersList = document.getElementById("ordersList");
+    const ordersMessage = document.getElementById("ordersMessage");
+
+    ordersMessage.textContent = "Loading orders...";
+    ordersList.innerHTML =
+        '<div class="empty">Loading orders...</div>';
+
+    try {
+
+        const { data, error } = await client
+            .from("orders")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        allAdminOrders = data || [];
+
+        renderOrders();
+
+    } catch (error) {
+
+        console.error("Admin orders loading error:", error);
+
+        ordersMessage.textContent =
+            "Unable to load orders.";
+
+        ordersList.innerHTML = `
+            <div class="empty">
+                Error: ${escapeHTML(error.message)}
+            </div>
+        `;
+    }
+}
+
+document.getElementById("orderSearch")
+    .addEventListener("input", renderOrders);
+
+document.getElementById("orderStatusFilter")
+    .addEventListener("change", renderOrders);
+
+document.getElementById("refreshOrdersButton")
+    .addEventListener("click", loadOrders);
+
+document.getElementById("ordersList")
+.addEventListener("click", async event => {
+
+    const button = event.target.closest(".assign-rider-button");
+
+    if (!button) return;
+
+    const orderId = button.dataset.orderId;
+
+    const select = document.getElementById(
+        `rider-select-${orderId}`
+    );
+
+    if (!select) return;
+
+    await assignRider(orderId, select.value, button);
+});
+
+
 /* ADMIN AUTHENTICATION */
 
 async function protectDashboard() {
 
-    const { data, error } = await client.auth.getSession();
+    try {
+        const { data, error } = await client.auth.getSession();
 
-    if (error || !data.session) {
-        window.location.replace("admin.html");
-        return;
+        if (error || !data.session) {
+            window.location.replace("admin.html");
+            return;
+        }
+
+        const user = data.session.user;
+
+        const ADMIN_UID = "74f87230-bcbd-4bb7-a610-0fca3a27273b";
+        const ADMIN_EMAIL = "rjakshhay@gmail.com";
+
+        if (
+            user.id !== ADMIN_UID ||
+            user.email !== ADMIN_EMAIL
+        ) {
+            await client.auth.signOut();
+            window.location.replace("admin.html");
+            return;
+        }
+
+        adminVerified = true;
+
+        document.getElementById("adminEmail").textContent =
+            "Logged in as: " + user.email;
+
+      await loadSavedBoundary();
+await loadAdminRiders();
+await loadOrders();
+    } catch (error) {
+        console.error("Admin dashboard error:", error);
+        document.getElementById("adminEmail").textContent =
+            "Dashboard loading error: " + error.message;
     }
-
-    const user = data.session.user;
-
-    if (user.email !== ADMIN_EMAIL) {
-
-        await client.auth.signOut();
-
-        window.location.replace("admin.html");
-        return;
-    }
-
-    adminVerified = true;
-
-    document.getElementById("adminEmail").textContent =
-        "Logged in as: " + user.email;
-
-    await loadSavedBoundary();
 }
 
 /* LOGOUT */
