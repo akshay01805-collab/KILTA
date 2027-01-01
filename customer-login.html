@@ -134,6 +134,21 @@
             text-decoration: underline;
         }
 
+        #forgotPassword {
+            display: inline-block;
+            color: #17452D;
+            font-weight: 700;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+        }
+
+        #forgotPassword:hover {
+            text-decoration: underline;
+        }
+
         #message {
             margin-top: 18px;
             font-size: 14px;
@@ -237,10 +252,11 @@
 
             <div class="switch">
                 Already Have An Account?
-                <a id="showLogin">Login</a>
+                <a href="#" id="showLogin">Login</a>
             </div>
 
         </section>
+
 
         <!-- LOGIN SECTION -->
 
@@ -275,19 +291,22 @@
                 </button>
 
             </form>
-<p style="text-align:right;margin-top:12px;">
-    <a href="#" id="forgotPassword"
-       style="color:#17452D;font-weight:700;
-       text-decoration:none;font-size:14px;">
-        Forgot Password?
-    </a>
-</p>
+
+            <p style="text-align:right; margin-top:12px;">
+
+                <a href="#" id="forgotPassword">
+                    Forgot Password?
+                </a>
+
+            </p>
+
             <div class="switch">
                 New To KILTA?
-                <a id="showSignup">Create Account</a>
+                <a href="#" id="showSignup">Create Account</a>
             </div>
 
         </section>
+
 
         <p id="message" role="status" aria-live="polite"></p>
 
@@ -297,6 +316,7 @@
 
     </main>
 
+
     <script>
 
         // SUPABASE CONNECTION
@@ -304,19 +324,23 @@
         const client = window.kiltaSupabase;
 
         if (!client) {
+
             document.getElementById("message").textContent =
                 "Connection Error. Please Refresh The Page.";
 
             document.getElementById("message").style.color = "#c62828";
 
             throw new Error("KILTA Supabase client not initialized.");
+
         }
+
 
         // LOGIN REDIRECT
 
         const redirectAfterLogin =
             new URLSearchParams(window.location.search).get("redirect") ||
             "customer-dashboard.html";
+
 
         function redirectCustomer() {
 
@@ -326,11 +350,17 @@
             ];
 
             if (allowedPages.includes(redirectAfterLogin)) {
+
                 window.location.replace(redirectAfterLogin);
+
             } else {
+
                 window.location.replace("customer-dashboard.html");
+
             }
+
         }
+
 
         // ELEMENTS
 
@@ -343,74 +373,129 @@
         const message =
             document.getElementById("message");
 
+
+        // MESSAGE FUNCTION
+
         function showMessage(text, isError = false) {
+
             message.textContent = text;
-            message.style.color = isError ? "#c62828" : "#16803c";
+
+            message.style.color = isError
+                ? "#c62828"
+                : "#16803c";
+
         }
+
 
         // SWITCH TO LOGIN
 
-        document.getElementById("showLogin").onclick = () => {
+        document.getElementById("showLogin").onclick = (event) => {
+
+            event.preventDefault();
 
             signupSection.classList.add("hidden");
+
             loginSection.classList.remove("hidden");
 
             showMessage("");
 
         };
 
+
         // SWITCH TO SIGNUP
 
-        document.getElementById("showSignup").onclick = () => {
+        document.getElementById("showSignup").onclick = (event) => {
+
+            event.preventDefault();
 
             loginSection.classList.add("hidden");
+
             signupSection.classList.remove("hidden");
 
             showMessage("");
 
         };
 
+
         // OPEN LOGIN DIRECTLY WHEN COMING FROM CHECKOUT
 
         if (redirectAfterLogin === "checkout.html") {
-// FORGOT PASSWORD
 
-document.getElementById("forgotPassword").addEventListener(
-    "click",
-    async (event) => {
-
-        event.preventDefault();
-
-        const email = document.getElementById("loginEmail").value.trim();
-
-        if (!email) {
-            showMessage("Please Enter Your Email Address First.", true);
-            document.getElementById("loginEmail").focus();
-            return;
-        }
-
-        showMessage("Sending Password Reset Email...");
-
-        const { error } = await client.auth.resetPasswordForEmail(
-            email,
-            {
-                redirectTo:
-                    window.location.origin + "/reset-password.html"
-            }
-        );
-
-        if (error) {
-            showMessage(error.message, true);
-            return;
-        }
-
-        showMessage("Password Reset Link Sent! Please Check Your Email.");
-    }
-);
             signupSection.classList.add("hidden");
+
             loginSection.classList.remove("hidden");
 
         }
+
+
+        // FORGOT PASSWORD
+
+        document.getElementById("forgotPassword").addEventListener(
+            "click",
+            async (event) => {
+
+                event.preventDefault();
+
+                const email =
+                    document.getElementById("loginEmail").value.trim();
+
+                if (!email) {
+
+                    showMessage(
+                        "Please Enter Your Email Address First.",
+                        true
+                    );
+
+                    document.getElementById("loginEmail").focus();
+
+                    return;
+
+                }
+
+                const button =
+                    document.getElementById("loginButton");
+
+                button.disabled = true;
+
+                showMessage("Sending Password Reset Email...");
+
+                try {
+
+                    const { error } =
+                        await client.auth.resetPasswordForEmail(
+                            email,
+                            {
+                                redirectTo:
+                                    window.location.origin +
+                                    "/reset-password.html"
+                            }
+                        );
+
+                    if (error) {
+
+                        showMessage(error.message, true);
+
+                        return;
+
+                    }
+
+                    showMessage(
+                        "Password Reset Link Sent! Please Check Your Email."
+                    );
+
+                } catch (error) {
+
+                    showMessage(error.message, true);
+
+                } finally {
+
+                    button.disabled = false;
+
+                }
+
+            }
+        );
+
 
         // CUSTOMER SIGNUP
 
@@ -436,38 +521,52 @@ document.getElementById("forgotPassword").addEventListener(
                     document.getElementById("signupPassword").value;
 
                 if (!/^[0-9]{10}$/.test(phone)) {
+
                     showMessage(
                         "Please Enter A Valid 10-Digit Mobile Number.",
                         true
                     );
+
                     return;
+
                 }
 
                 button.disabled = true;
+
                 button.textContent = "Creating Account...";
 
                 showMessage("Creating Your Account...");
 
                 try {
 
-                    const { data, error } = await client.auth.signUp({
-                        email,
-                        password,
-                        options: {
-                            emailRedirectTo:
-                                window.location.origin +
-                                "/customer-login.html",
+                    const { data, error } =
+                        await client.auth.signUp({
 
-                            data: {
-                                full_name: fullName,
-                                phone: phone
+                            email,
+
+                            password,
+
+                            options: {
+
+                                emailRedirectTo:
+                                    window.location.origin +
+                                    "/customer-login.html",
+
+                                data: {
+                                    full_name: fullName,
+                                    phone: phone
+                                }
+
                             }
-                        }
-                    });
+
+                        });
 
                     if (error) {
+
                         showMessage(error.message, true);
+
                         return;
+
                     }
 
                     if (data.session) {
@@ -477,7 +576,9 @@ document.getElementById("forgotPassword").addEventListener(
                         );
 
                         setTimeout(() => {
+
                             redirectCustomer();
+
                         }, 1000);
 
                     } else {
@@ -495,12 +596,14 @@ document.getElementById("forgotPassword").addEventListener(
                 } finally {
 
                     button.disabled = false;
+
                     button.textContent = "Create Account";
 
                 }
 
             }
         );
+
 
         // CUSTOMER LOGIN
 
@@ -520,6 +623,7 @@ document.getElementById("forgotPassword").addEventListener(
                     document.getElementById("loginPassword").value;
 
                 button.disabled = true;
+
                 button.textContent = "Logging In...";
 
                 showMessage("Logging In...");
@@ -528,13 +632,19 @@ document.getElementById("forgotPassword").addEventListener(
 
                     const { data, error } =
                         await client.auth.signInWithPassword({
+
                             email,
+
                             password
+
                         });
 
                     if (error) {
+
                         showMessage(error.message, true);
+
                         return;
+
                     }
 
                     showMessage(
@@ -542,7 +652,9 @@ document.getElementById("forgotPassword").addEventListener(
                     );
 
                     setTimeout(() => {
+
                         redirectCustomer();
+
                     }, 1000);
 
                 } catch (error) {
@@ -552,6 +664,7 @@ document.getElementById("forgotPassword").addEventListener(
                 } finally {
 
                     button.disabled = false;
+
                     button.textContent = "Login";
 
                 }
