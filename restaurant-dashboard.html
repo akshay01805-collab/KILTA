@@ -460,7 +460,13 @@ button:disabled {
     <div class="logo">KILTA</div>
     <div class="partner-label">RESTAURANT PARTNER PANEL</div>
   </div>
-  <button class="logout" id="logoutBtn">Logout</button>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <button class="refresh" id="enableNotificationsBtn">
+        🔔 Enable Notifications
+    </button>
+
+    <button class="logout" id="logoutBtn">Logout</button>
+</div>
 </header>
 
 <main>
@@ -930,6 +936,7 @@ async function startDashboard() {
 
 startDashboard();
 </script>
-
+<script type="module" src="firebase-client.js"></script>
+<script type="module" src="restaurant-push.js"></script>
 </body>
 </html>
