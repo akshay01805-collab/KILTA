@@ -264,9 +264,17 @@ textarea {
 
 <body>
 
+
 <header>
   <h2>KILTA</h2>
-  <button id="logoutButton">Logout</button>
+
+  <div style="display:flex; align-items:center; gap:12px;">
+    <button id="enableNotificationsBtn" type="button">
+      🔔 Enable Notifications
+    </button>
+
+    <button id="logoutButton">Logout</button>
+  </div>
 </header>
 
 <main>
@@ -763,6 +771,7 @@ document.getElementById("useCurrentLocation")
 });
   protectDashboard();
 </script>
-
+<script type="module" src="firebase-client.js"></script>
+<script type="module" src="customer-push.js"></script>
 </body>
 </html>
