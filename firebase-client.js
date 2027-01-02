@@ -19,7 +19,7 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const messaging = getMessaging(firebaseApp);
 
-const VAPID_KEY = "YOUR_SAVED_VAPID_PUBLIC_KEY";
+const VAPID_KEY = "BB3Ayo6swFRSMMqpyk_s3rQcUnFywUnAc1r8wRNaU7jHqFk_8maylmOAKZPuw9-a5Pbk4GWTCustNrZEcLY6RTg";
 
 window.kiltaPush = {
 
