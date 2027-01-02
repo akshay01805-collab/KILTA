@@ -3,7 +3,7 @@ importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
 
 firebase.initializeApp({
-  apiKey: "YOUR_EXISTING_FIREBASE_API_KEY",
+  apiKey: "AIzaSyBaEFzkHsao53SgxA1tMUlkCA9bTN8UjNY",
   authDomain: "kilta-55ff4.firebaseapp.com",
   projectId: "kilta-55ff4",
   storageBucket: "kilta-55ff4.firebasestorage.app",
