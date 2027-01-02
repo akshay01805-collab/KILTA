@@ -1,5 +1,6 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
 import {
   getMessaging,
   getToken,
@@ -7,7 +8,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBaEFzkHsao53SgxA1tMUlkCA9bTN8UjNY",
+  apiKey: "YOUR_EXISTING_FIREBASE_API_KEY",
   authDomain: "kilta-55ff4.firebaseapp.com",
   projectId: "kilta-55ff4",
   storageBucket: "kilta-55ff4.firebasestorage.app",
@@ -18,31 +19,37 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const messaging = getMessaging(firebaseApp);
 
-const VAPID_KEY = "BB3Ayo6swFRSMMqpyk_s3rQcUnFywUnAc1r8wRNaU7jHqFk_8maylmOAKZPuw9-a5Pbk4GWTCustNrZEcLY6RTg";
+const VAPID_KEY = "YOUR_SAVED_VAPID_PUBLIC_KEY";
 
 window.kiltaPush = {
+
   async enable() {
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
-      throw new Error("This browser does not support push notifications.");
+
+    if (!("Notification" in window) ||
+        !("serviceWorker" in navigator)) {
+      throw new Error("Browser does not support notifications.");
     }
 
     const permission = await Notification.requestPermission();
 
     if (permission !== "granted") {
-      throw new Error("Notification permission was not granted.");
+      throw new Error("Notification permission not granted.");
     }
 
     const registration = await navigator.serviceWorker.register(
-      "/firebase-messaging-sw.js"
+      "/firebase-messaging-sw.js",
+      { scope: "/" }
     );
+
+    const activeRegistration = await navigator.serviceWorker.ready;
 
     const token = await getToken(messaging, {
       vapidKey: VAPID_KEY,
-      serviceWorkerRegistration: registration
+      serviceWorkerRegistration: activeRegistration
     });
 
     if (!token) {
-      throw new Error("Unable to get FCM token.");
+      throw new Error("Unable to generate FCM token.");
     }
 
     return token;
@@ -51,4 +58,5 @@ window.kiltaPush = {
   onForegroundMessage(callback) {
     return onMessage(messaging, callback);
   }
+
 };
