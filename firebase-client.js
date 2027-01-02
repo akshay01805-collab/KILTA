@@ -8,7 +8,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging.js";
 
 const firebaseConfig = {
-  apiKey: "YOUR_EXISTING_FIREBASE_API_KEY",
+  apiKey: "AIzaSyBaEFzkHsao53SgxA1tMUlkCA9bTN8UjNY",
   authDomain: "kilta-55ff4.firebaseapp.com",
   projectId: "kilta-55ff4",
   storageBucket: "kilta-55ff4.firebasestorage.app",
