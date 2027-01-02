@@ -40,7 +40,7 @@ enableButton.addEventListener("click", async () => {
                 role: "rider",
                 updated_at: new Date().toISOString()
             }, {
-                onConflict: "fcm_token"
+               onConflict: "user_id,fcm_token"
             });
 
         if (saveError) throw saveError;
